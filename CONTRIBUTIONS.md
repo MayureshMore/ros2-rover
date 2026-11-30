@@ -13,6 +13,8 @@ Lead: SP. Team of 3; each person owns one workstream.
   `.env.example`, pre-commit hooks and the CI workflow. Setup is the lead's
   task; MM drove this session because SP was not at the keyboard, and SP
   reviews it.
+- 2026-11-29: First draft of `docs/plan.md` (milestones, interfaces, issue
+  list) for the team to review.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 
