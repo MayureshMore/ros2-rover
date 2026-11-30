@@ -1,0 +1,44 @@
+# colcon workspace
+/build/
+/install/
+/log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# PlatformIO
+.pio/
+firmware/**/include/secrets.h
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Data, recordings and weights stay out of git
+/data/
+rosbag2_*/
+*.db3
+*.mcap
+*.bag
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+wandb/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
