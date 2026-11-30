@@ -112,7 +112,7 @@ Trial counts and pass criteria for each area are decided in
 IDs are draft numbers; "blocked by" becomes `#` links when the issues are
 created. Labels: `owner:<initials>`, the `ws:` label below, `type:<type>`.
 "Rover" means the physical owner (SP) is present, because motor commands run
-only with her there.
+only with SP there.
 
 ### Lead (SP): `ws:lead`
 
