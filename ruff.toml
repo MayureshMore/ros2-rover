@@ -1,0 +1,10 @@
+# Python lint and format (see docs/decisions.md, 2026-11-29).
+line-length = 99
+target-version = "py312"
+extend-exclude = ["build", "install", "log", "firmware"]
+
+[lint]
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[format]
+quote-style = "single"

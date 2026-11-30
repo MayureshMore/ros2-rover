@@ -1,0 +1,3 @@
+# C and C++ format for the firmware (see docs/decisions.md, 2026-11-29).
+BasedOnStyle: Google
+ColumnLimit: 100
