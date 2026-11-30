@@ -1,0 +1,42 @@
+# Code owners for ros2-rover (P3). Later lines win, so the default comes first.
+# Paths follow the repository layout in docs/decisions.md; update this file
+# in the same PR whenever that layout changes.
+#
+# MM  = @MayureshMore   networking, micro-ROS agent link, link-drop handling,
+#                       remote access and monitoring, CI and Docker
+# ZP  = @zeelpatel2     URDF, Gazebo simulation, slam_toolbox and Nav2
+# SP  = @Shradhapujari  lead; hardware, wiring, ESP32 firmware and PID,
+#                       odometry and drift tests
+
+# Default: the lead reviews anything not listed below.
+*                                   @Shradhapujari
+
+# MM: networking, CI and Docker
+/.github/workflows/                 @MayureshMore
+/.pre-commit-config.yaml            @MayureshMore
+/ruff.toml                          @MayureshMore
+/.clang-format                      @MayureshMore
+/Dockerfile                         @MayureshMore
+/.dockerignore                      @MayureshMore
+/docker/                            @MayureshMore
+/src/rover_network/                 @MayureshMore
+
+# ZP: URDF, simulation, SLAM and navigation
+/src/rover_description/             @zeelpatel2
+/src/rover_gazebo/                  @zeelpatel2
+/src/rover_navigation/              @zeelpatel2
+
+# SP: hardware, firmware, odometry
+/firmware/                          @Shradhapujari
+/src/rover_base/                    @Shradhapujari
+/hardware/                          @Shradhapujari
+/docs/wiring.md                     @Shradhapujari
+
+# Shared interfaces: any one of the three can approve, and all three are asked.
+/src/rover_description/config/rover_geometry.yaml  @Shradhapujari @zeelpatel2
+/docs/interfaces.md                 @MayureshMore @zeelpatel2 @Shradhapujari
+
+# Team files
+/CLAUDE.md                          @MayureshMore @zeelpatel2 @Shradhapujari
+/CONTRIBUTIONS.md                   @MayureshMore @zeelpatel2 @Shradhapujari
+/.github/CODEOWNERS                 @Shradhapujari
