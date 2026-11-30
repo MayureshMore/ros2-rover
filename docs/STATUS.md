@@ -8,6 +8,7 @@ Written by MM at setup; SP takes over from the first sync.
 
 **Done**
 - Team setup branch `sp/chore/team-setup` prepared (MM drove).
+- First draft of `docs/plan.md` on `sp/docs/plan` (MM drove).
 
 **Next**
 - SP reviews and merges the setup PR.

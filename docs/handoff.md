@@ -5,7 +5,7 @@ branch, done, next, blockers.
 
 ## 2026-11-29: MM drove
 
-Branch: `sp/chore/team-setup` (plan draft on `sp/docs/plan`)
+Branches: `sp/chore/team-setup`, `sp/docs/plan` (stacked on the setup branch)
 
 **Done**
 - Created the local repo with an empty root commit and the setup branch.
@@ -18,7 +18,8 @@ Branch: `sp/chore/team-setup` (plan draft on `sp/docs/plan`)
 - Created the public repo `MayureshMore/ros2-rover`, pushed the root commit
   as `main` and pushed this branch; invited ZP and SP as collaborators with
   write access.
-- Drafted `docs/plan.md` on `sp/docs/plan`, which is stacked on this branch.
+- Drafted `docs/plan.md` on `sp/docs/plan`: milestones, package owners,
+  interfaces, 27 draft issues and open questions.
 
 **Next**
 - SP: accept the invite, then open the setup PR from your own account with
@@ -27,8 +28,9 @@ Branch: `sp/chore/team-setup` (plan draft on `sp/docs/plan`)
   wrote the commits); SP merges with "Rebase and merge".
 - ZP: accept the invite and review the setup PR.
 - MM: labels, milestones and branch protection, when MM decides.
-- All: review `docs/plan.md` on `sp/docs/plan`; after SP approves, create the
-  issues.
+- All: review `docs/plan.md` and answer its open questions; after SP
+  approves, create the issues. After the setup PR merges, run
+  `git rebase main` on `sp/docs/plan` before opening its PR.
 
 **Blockers**
 - ZP's commit email is not confirmed yet.
