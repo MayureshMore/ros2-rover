@@ -8,11 +8,13 @@ Written by MM at setup; SP takes over from the first sync.
 
 **Done**
 - Team setup branch `sp/chore/team-setup` prepared (MM drove).
-- First draft of `docs/plan.md` on `sp/docs/plan` (MM drove).
+- `docs/plan.md` version 2 on `sp/docs/plan`: tasks for all three by week
+  (MM drove).
 
 **Next**
 - SP reviews and merges the setup PR.
-- Team agrees `docs/plan.md`, then the interfaces PR (`docs/interfaces.md`).
+- SP approves `docs/plan.md`, then the interfaces PR (`docs/interfaces.md`, L-1).
+- W1 tasks: MM-1, MM-2 (MM); ZP-1 (ZP); L-1, SP-1, SP-2 (SP).
 - Create the GitHub issues and assign them to their owners.
 
 **Blockers**

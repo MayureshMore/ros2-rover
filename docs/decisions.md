@@ -65,6 +65,16 @@ on `sp/chore/team-setup`, not `main`. When the GitHub repo is created, the
 root commit is pushed as `main` so the setup PR has a base, and nothing else
 is pushed to `main` directly.
 
+## 2026-11-29: Plan version 2
+
+**Proposed** by MM. `docs/plan.md` version 2 assigns every task to one owner
+by week and makes eight decisions (its section 3): kinematics on the Pi with
+the ESP32 running only the wheel-speed PID, the base controller owned by ZP,
+`rover_bringup` owned by MM, the lidar driver owned by ZP, a shared odometry
+path in sim, Fast DDS unless measured otherwise, a laptop fallback for SLAM
+and Nav2, and the test protocols in its section 6. Accepted when SP merges
+the plan PR.
+
 ## 2026-11-29: Commit trailer for AI assistance (open)
 
 **Open.** Team `CLAUDE.md` section 4 says to keep the `Co-Authored-By` trailer

@@ -18,8 +18,9 @@ Branches: `sp/chore/team-setup`, `sp/docs/plan` (stacked on the setup branch)
 - Created the public repo `MayureshMore/ros2-rover`, pushed the root commit
   as `main` and pushed this branch; invited ZP and SP as collaborators with
   write access.
-- Drafted `docs/plan.md` on `sp/docs/plan`: milestones, package owners,
-  interfaces, 27 draft issues and open questions.
+- Wrote `docs/plan.md` on `sp/docs/plan`, then replanned it as version 2:
+  week-by-week tasks for MM, ZP and SP (28 issues), eight decisions,
+  test protocols and interfaces. CODEOWNERS follows its package table.
 
 **Next**
 - SP: accept the invite, then open the setup PR from your own account with
@@ -28,8 +29,8 @@ Branches: `sp/chore/team-setup`, `sp/docs/plan` (stacked on the setup branch)
   wrote the commits); SP merges with "Rebase and merge".
 - ZP: accept the invite and review the setup PR.
 - MM: labels, milestones and branch protection, when MM decides.
-- All: review `docs/plan.md` and answer its open questions; after SP
-  approves, create the issues. After the setup PR merges, run
+- All: review `docs/plan.md` version 2; after SP approves, create the
+  issues and start the W1 tasks. After the setup PR merges, run
   `git rebase main` on `sp/docs/plan` before opening its PR.
 
 **Blockers**
