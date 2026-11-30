@@ -5,7 +5,7 @@ branch, done, next, blockers.
 
 ## 2026-11-29: MM drove
 
-Branch: `sp/chore/team-setup`
+Branch: `sp/chore/team-setup` (plan draft on `sp/docs/plan`)
 
 **Done**
 - Created the local repo with an empty root commit and the setup branch.
@@ -15,16 +15,21 @@ Branch: `sp/chore/team-setup`
   gitleaks and detect-private-key reject a planted fake key, and the colcon
   job passes with no packages, passes with a dummy package, and fails when a
   test fails.
+- Created the public repo `MayureshMore/ros2-rover`, pushed the root commit
+  as `main` and pushed this branch; invited ZP and SP as collaborators with
+  write access.
+- Drafted `docs/plan.md` on `sp/docs/plan`, which is stacked on this branch.
 
 **Next**
-- MM: draft `docs/plan.md` on `sp/docs/plan` for the team to review.
-- SP: review the setup PR. Once the GitHub repo exists, push the root commit
-  as `main`, push both branches, and open the setup PR from SP's account.
-- MM: create the GitHub repo once its location is decided, then (after MM's
-  yes) labels, milestones and branch protection.
-- All: review `docs/plan.md`; after approval, create the issues.
+- SP: accept the invite, then open the setup PR from your own account with
+  the title and body in `/tmp/pr-sp-chore-team-setup.md`. ZP reviews it (MM
+  wrote the commits); SP merges with "Rebase and merge".
+- ZP: accept the invite and review the setup PR.
+- MM: labels, milestones and branch protection, when MM decides.
+- All: review `docs/plan.md` on `sp/docs/plan`; after SP approves, create the
+  issues.
 
 **Blockers**
-- Repo location (`<github-org>`) and ZP's commit email are not settled.
+- ZP's commit email is not confirmed yet.
 - Team `CLAUDE.md` section 4 (keep the AI co-author trailer) conflicts with
   MM's own rules; no trailer was added. The team needs to pick one.

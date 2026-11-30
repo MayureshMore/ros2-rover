@@ -46,9 +46,20 @@ MM's machine). It is not committed here. Owners build their own workstreams;
 the draft may be read for ideas. Any file copied from it is committed with MM
 as the author and listed under MM in `CONTRIBUTIONS.md`.
 
+## 2026-11-29: The repo is public, at github.com/MayureshMore/ros2-rover
+
+**Accepted** by MM. The repo sits on MM's personal account, like the other
+team repos so far. It is public because branch protection on a free personal
+account works only on public repos (a private team repo returned "Upgrade to
+GitHub Pro or make this repository public"). ZP and SP are collaborators with
+write access. Labels, milestones and branch protection are not set up yet;
+MM decides when. Until then nobody pushes to `main` by hand. The
+`<github-org>` placeholder in `CLAUDE.md` is left for the team to fill in all
+four repos at once.
+
 ## 2026-11-29: The root commit becomes `main`
 
-**Proposed** by MM. The repo starts with one empty root commit. Setup work is
+**Accepted** by MM; done 2026-11-29. The repo starts with one empty root commit. Setup work is
 on `sp/chore/team-setup`, not `main`. When the GitHub repo is created, the
 root commit is pushed as `main` so the setup PR has a base, and nothing else
 is pushed to `main` directly.

@@ -15,12 +15,12 @@ Written by MM at setup; SP takes over from the first sync.
 - Create the GitHub issues and assign them to their owners.
 
 **Blockers**
-- GitHub repo not created yet: location (`<github-org>`) not decided.
 - ZP's commit email not confirmed yet.
 - Commit trailer rule: team `CLAUDE.md` section 4 conflicts with MM's own
   rules (see `docs/decisions.md`).
 
 **Risks**
+- `main` is not protected yet, so the no-direct-push rule is kept by hand.
 - Which hardware parts are on hand is unknown: TODO(SP) list them.
 - Nav2 goals aborted in a pre-kickoff simulation draft; cause not found yet.
 - The micro-ROS agent is not in the Jazzy apt repos and must be built.
