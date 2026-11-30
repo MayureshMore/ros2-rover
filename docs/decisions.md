@@ -41,8 +41,9 @@ so colcon never crawls the micro-ROS sources PlatformIO downloads). Build with
 ## 2026-11-29: The pre-kickoff draft is reference only
 
 **Accepted** by MM. Before the team kickoff, MM ran a session that drafted all
-workstreams in one folder outside this repo (`Projects/ros2-rover-draft` on
-MM's machine). It is not committed here. Owners build their own workstreams;
+workstreams in one folder outside this repo (`ros2-rover-draft`, next to the
+repo folder in `Robotics Projects/ROS 2 Rover/` on MM's machine). It is not
+committed here. Owners build their own workstreams;
 the draft may be read for ideas. Any file copied from it is committed with MM
 as the author and listed under MM in `CONTRIBUTIONS.md`.
 

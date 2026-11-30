@@ -24,7 +24,8 @@ Branches: `sp/chore/team-setup`, `sp/docs/plan` (stacked on the setup branch)
 
 **Next**
 - SP: accept the invite, then open the setup PR from your own account with
-  the title and body in `/tmp/pr-sp-chore-team-setup.md`. ZP reviews it (MM
+  the title and body in `/tmp/pr-sp-chore-team-setup.md` (a copy sits next
+  to the repo folder in `Robotics Projects/ROS 2 Rover/`). ZP reviews it (MM
   wrote the commits); SP merges with "Rebase and merge".
 - ZP: accept the invite and review the setup PR.
 - MM: labels, milestones and branch protection, when MM decides.
