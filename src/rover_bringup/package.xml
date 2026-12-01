@@ -3,16 +3,20 @@
 <package format="3">
   <name>rover_bringup</name>
   <version>0.1.0</version>
-  <description>Launch files and configuration that bring up the rover stack: twist_mux and its locks so far.</description>
+  <description>Launch files and configuration that bring up the rover stack: twist_mux and its locks, and the laptop's monitoring view.</description>
   <maintainer email="m_more1@u.pacific.edu">Mayuresh More</maintainer>
   <license>TODO</license>
 
+  <exec_depend>diagnostic_aggregator</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>rover_network</exec_depend>
+  <exec_depend>rqt_robot_monitor</exec_depend>
+  <exec_depend>rviz2</exec_depend>
   <exec_depend>twist_mux</exec_depend>
 
   <test_depend>ament_index_python</test_depend>
+  <test_depend>diagnostic_msgs</test_depend>
   <test_depend>geometry_msgs</test_depend>
   <test_depend>python3-pytest</test_depend>
   <test_depend>python3-yaml</test_depend>

@@ -120,6 +120,25 @@ runs, listens on 8888 and starts again after a reboot; in serial mode, with
 a test udev rule that names one of the VM's serial ports `/dev/esp32`, udev
 add and remove events start and stop it. Not tested with a real ESP32.
 
+## 2026-12-01: Laptop monitoring with RViz and rqt_robot_monitor
+
+**Proposed** by MM (plan task MM-9, laptop view). The plan left Foxglove
+or RViz open.
+- RViz (`rover_bringup/rviz/monitor.rviz`) and `rqt_robot_monitor` on the
+  laptop, both reading the rover's topics over DDS. That means no extra
+  server on the Pi, no account, and the same link that MM-6 measures.
+  `rover-desktop` already runs both in a browser.
+- `rqt_robot_monitor` reads `/diagnostics_agg`, so `diagnostic_aggregator`
+  runs on the laptop with `config/diagnostics.yaml`. That puts the link
+  monitor under "ESP32 link" and twist_mux under "Velocity commands".
+- RViz's fixed frame is `odom`, which exists as soon as the base controller
+  runs. Switch it to `map` when mapping.
+- `rqt_robot_monitor` joins `ROBOT_SKIP_KEYS`, so the Pi image doesn't
+  install it, like `rviz2`.
+- Foxglove stays an option if DDS over Wi-Fi turns out too heavy for
+  `/scan` and `/map` (MM-6 will tell). foxglove_bridge on the Pi would then
+  send compressed data over one websocket.
+
 ## 2026-12-01: Bag recording and the Pi CPU check
 
 **Proposed** by MM (plan task MM-9, tools only).

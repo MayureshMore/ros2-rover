@@ -17,7 +17,7 @@ ARG ROS_DISTRO=jazzy
 ARG SIM_ONLY_PACKAGES="rover_gazebo"
 # rosdep keys the robot image skips: tools for a screen, which the Pi has
 # none of. The dev image installs them.
-ARG ROBOT_SKIP_KEYS="rviz2 joint_state_publisher joint_state_publisher_gui"
+ARG ROBOT_SKIP_KEYS="rviz2 rqt_robot_monitor joint_state_publisher joint_state_publisher_gui"
 
 FROM ros:${ROS_DISTRO}-ros-base AS robot-base
 ARG ROS_DISTRO

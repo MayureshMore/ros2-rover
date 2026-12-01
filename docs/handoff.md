@@ -3,6 +3,32 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: MM drove (MM-9, laptop view)
+
+Branch: `mm/feat/monitor-view`, stacked on `mm/feat/monitoring-tools`.
+
+**Done**
+- `rover_bringup/launch/monitor.launch.py` starts `diagnostic_aggregator`
+  (with `config/diagnostics.yaml`), `rqt_robot_monitor` and RViz with
+  `rviz/monitor.rviz`. It shows the map, scan (best effort), odometry,
+  robot model, TF, Nav2's `/plan`, and the initial-pose and goal tools.
+- `rqt_robot_monitor` added to the robot image's `ROBOT_SKIP_KEYS`.
+- Checked in `ros2-rover:dev`:
+  - `rover_bringup` tests pass 8 of 8, including a real
+    `diagnostic_aggregator` that files the link monitor's status under
+    `/Rover/ESP32 link`;
+  - on a virtual display (Xvnc), `rviz2 -d monitor.rviz` loads with no
+    warnings, and `monitor.launch.py` keeps all three processes up for 12 s;
+  - ruff 0.17.6 is clean.
+
+**Next**
+- Look at it with real data once MM-7's launch files exist (sim first).
+- The rest of MM-9 needs the Pi: `cpu_load` runs with slam_toolbox and
+  Nav2, and the README numbers from `results/pi_cpu/`.
+
+**Blockers**
+- Merging waits on the setup PR (#13) and the stack below this branch.
+
 ## 2026-12-01: MM drove (MM-9, tools only: bag recording and CPU load)
 
 Branch: `mm/feat/monitoring-tools`, stacked on `mm/feat/link-monitor`.
