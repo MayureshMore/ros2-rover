@@ -3,6 +3,30 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-11-30: SP drove (L-1 interfaces draft)
+
+Branch: `sp/docs/interfaces`, based on `sp/chore/team-setup` (`main` is still
+empty). Session ran on SP's Mac. SP-2 firmware work from the same day is on
+`sp/feat/firmware-skeleton` with its own handoff entries.
+
+**Done**
+- `docs/interfaces.md`: packages, frames, topics with QoS, ESP32 link rules,
+  shared geometry keys with owners, calibration definitions, results formats,
+  sim/real differences, open items. Checked against #2–#6, #8–#10.
+- `docs/decisions.md`: Proposed entry for the ESP32 link (USB serial, 460800
+  baud), QoS, `/wheel_states` timestamps and calibration definitions.
+
+**Next**
+- After the setup PR merges: rebase onto `main`, open the PR; reviewers MM and
+  ZP (all three per `CODEOWNERS`).
+- ZP: open items in section 8 (ESP32 reboot jump in odometry, Gazebo
+  JointStatePublisher rate). MM: set `ROVER_AGENT_BAUD=460800`.
+- Rebasing this and the firmware branch will both touch the top of this file
+  and `CONTRIBUTIONS.md`; keep both entries.
+
+**Blockers**
+- Setup PR not opened yet, so nothing can merge.
+
 ## 2026-11-29: MM drove
 
 Branch: `sp/chore/team-setup` (plan draft on `sp/docs/plan`)

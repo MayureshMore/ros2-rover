@@ -20,4 +20,7 @@ Lead: SP. Team of 3; each person owns one workstream.
 
 ## Shradha Pujari (SP): lead; hardware, ESP32 firmware and PID, odometry
 
-- Nothing merged yet.
+- 2026-11-30: L-1 interfaces draft (`sp/docs/interfaces`): `docs/interfaces.md`
+  from plan section 7, checked against the ZP and MM draft branches; settled the
+  ESP32 link (USB serial, 460800 baud), QoS, wheel sign, timestamp and calibration
+  definitions; decision entry in `docs/decisions.md`.

@@ -72,6 +72,19 @@ Claude Code adds. MM's own Claude Code settings say never to add AI
 attribution to commits or PRs, so the setup commits have no such trailer. The
 team needs to pick one rule and update `CLAUDE.md` in all four repos.
 
+## 2026-11-30: ESP32 link, QoS and wheel-state timestamps (L-1)
+
+**Proposed** by SP in `docs/interfaces.md`.
+- The ESP32 talks to the agent over USB serial at 460800 baud, not UDP. It
+  sits next to the Pi, and at 50 Hz `/wheel_states` plus `/wheel_debug` would
+  load 115200 baud to about 80% (an estimate, checked in SP-4).
+- All topics use the default QoS (reliable, keep last 10); `/scan`
+  subscribers use best effort. This matches the base controller as built.
+- The firmware stamps `/wheel_states` with agent-synced time, or zero before
+  the first sync, never with its own uptime.
+- Calibration factors follow UMBmark: `wheel_diameter_ratio` = D_right /
+  D_left, `wheelbase_scale` multiplies the separation.
+
 ## Pitfalls seen in the pre-kickoff draft (2026-11-29)
 
 Not decisions; things the draft hit on Jazzy, recorded so nobody loses time on
