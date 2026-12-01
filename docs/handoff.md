@@ -3,6 +3,43 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-11-30: MM drove (MM-5)
+
+Branch: `mm/feat/firmware-ci`, stacked on SP's `sp/feat/firmware-skeleton`
+(5b4b074) so the job runs on the real firmware. Draft PR #12. Rebased on
+2026-12-01 after SP rewrote that branch (3d79863 became 5b4b074; only
+`CONTRIBUTIONS.md` changed), so the hashes below are the rebased ones.
+
+**Done**
+- `firmware` job in `.github/workflows/ci.yml`, named `Firmware build and
+  native tests`: `ubuntu-24.04` (amd64), PlatformIO Core 6.2.0 from pip, then
+  `pio test -e native` and `pio run -e esp32` from `firmware/`. No path
+  filter and no `~/.platformio` cache; `docs/decisions.md` says why.
+- The job sits between `lint` and `build-test`, so `ci.yml` merges cleanly
+  with the rewrite in #1 (checked with `git merge-tree`).
+- Checked locally: actionlint 1.7.7 and pre-commit pass; `pio test -e native`
+  passes in `python:3.12-slim` with PlatformIO 6.2.0. The ESP32 env was not
+  built locally because colima's disk is nearly full.
+- Checked on GitHub: run 46562467123 passed on SP's firmware (native tests
+  and ESP32 build). Run 46562868996 failed on the `wip:` commit (dacb0ef
+  before the rebase, now 282911d), which breaks one encoder test; 221b569
+  reverts it.
+
+**Next**
+- After SP's firmware PR and #1 merge: rebase this branch onto `main`
+  (`ci.yml` merges cleanly; `docs/handoff.md` and `CONTRIBUTIONS.md` need a
+  hand merge), then mark #12 ready for review.
+- MM: add `Firmware build and native tests` to the required checks on `main`
+  once the job is on `main`. Before that, PRs into `main` never get the
+  check and would be blocked.
+- SP: `espressif32@9.0.0` installs the RISC-V toolchain and gdb for an
+  `esp32dev` build. That download is about half of the ESP32 step in CI;
+  SP's call whether to trim it.
+
+**Blockers**
+- The setup PR (#13) is open but not merged, and SP's firmware PR is not
+  opened yet, so nothing can merge.
+
 ## 2026-11-30: SP drove (SP-2 firmware skeleton, session 2)
 
 Branch: `sp/feat/firmware-skeleton`. Session ran on SP's Mac.
