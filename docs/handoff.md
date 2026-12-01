@@ -3,6 +3,36 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: MM drove (MM-9, tools only: bag recording and CPU load)
+
+Branch: `mm/feat/monitoring-tools`, stacked on `mm/feat/link-monitor`.
+
+**Done**
+- `ros2 run rover_network record_bag [--label X] [-- ros2 bag args]`
+  records the rover's topics to an MCAP bag in `rosbag2_<date>_<time>_X`.
+  Words that aren't after `--` are rejected, so a typo can't become a
+  topic.
+- `ros2 run rover_network cpu_load` samples the CPU (percent of one core)
+  and RSS of the rover's processes, plus the whole system, and writes
+  `results/pi_cpu/<run_id>.csv` and `.json` with a per-process summary.
+- Checked in `ros2-rover:dev`:
+  - `colcon test` passes 36 of 36;
+  - a 6 s `record_bag` run with the link monitor running gave an MCAP bag
+    with `/link_lock` and `/diagnostics`;
+  - a 3 s `cpu_load` run matched only the real `link_monitor` process, not
+    its `ros2 run` wrapper or the shell.
+  - ruff 0.17.6 is clean.
+
+**Next**
+- The rest of MM-9: the laptop view, deciding between RViz in
+  `rover-desktop` with a diagnostics panel and Foxglove. Then the Pi runs of
+  `cpu_load` with slam_toolbox and Nav2 (W6-W7). Those need the Pi and ZP's
+  launch files.
+- Plan section 7.4 and L-1 need a `pi_cpu` row.
+
+**Blockers**
+- Merging waits on the setup PR (#13) and the stack below this branch.
+
 ## 2026-12-01: MM drove (MM-8, software part: link monitor and twist_mux)
 
 Branch: `mm/feat/link-monitor`, stacked on `mm/fix/agent-baud`.

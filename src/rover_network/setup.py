@@ -22,7 +22,9 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'cpu_load = rover_network.cpu_load:main',
             'link_monitor = rover_network.link_monitor:main',
+            'record_bag = rover_network.record_bag:main',
             'rtt_echo = rover_network.rtt_echo:main',
             'rtt_probe = rover_network.rtt_probe:main',
         ],
