@@ -1,12 +1,13 @@
 # Code owners for ros2-rover (P3). Later lines win, so the default comes first.
-# Paths follow the repository layout in docs/decisions.md; update this file
+# Paths follow the package table in docs/plan.md (section 7.1); update this file
 # in the same PR whenever that layout changes.
 #
 # MM  = @MayureshMore   networking, micro-ROS agent link, link-drop handling,
 #                       remote access and monitoring, CI and Docker
-# ZP  = @zeelpatel2     URDF, Gazebo simulation, slam_toolbox and Nav2
+# ZP  = @zeelpatel2     URDF, Gazebo simulation, base controller (odometry),
+#                       slam_toolbox and Nav2
 # SP  = @Shradhapujari  lead; hardware, wiring, ESP32 firmware and PID,
-#                       odometry and drift tests
+#                       drift tests and calibration
 
 # Default: the lead reviews anything not listed below.
 *                                   @Shradhapujari
@@ -20,15 +21,17 @@
 /.dockerignore                      @MayureshMore
 /docker/                            @MayureshMore
 /src/rover_network/                 @MayureshMore
+/src/rover_bringup/                 @MayureshMore
 
-# ZP: URDF, simulation, SLAM and navigation
+# ZP: URDF, simulation, base controller, SLAM and navigation
 /src/rover_description/             @zeelpatel2
 /src/rover_gazebo/                  @zeelpatel2
+/src/rover_base/                    @zeelpatel2
 /src/rover_navigation/              @zeelpatel2
 
-# SP: hardware, firmware, odometry
+# SP: hardware, firmware, calibration
 /firmware/                          @Shradhapujari
-/src/rover_base/                    @Shradhapujari
+/src/rover_calibration/             @Shradhapujari
 /hardware/                          @Shradhapujari
 /docs/wiring.md                     @Shradhapujari
 
