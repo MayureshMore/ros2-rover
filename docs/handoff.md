@@ -3,6 +3,30 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: MM drove (MM-4 follow-up: agent baud rate)
+
+Branch: `mm/fix/agent-baud`, stacked on `mm/fix/robot-image-deps`.
+
+**Done**
+- `docker/agent.sh serial DEVICE` now passes `-b 460800` unless a rate is
+  given, so the bench agent and the Pi service match the ESP32 link in
+  SP's L-1 draft (`docs/interfaces.md`, USB serial at 460800). Before, it
+  fell back to the agent's own 115200. `ROVER_AGENT_BAUD` still overrides
+  it on the Pi.
+- Checked under bash 5.2 in `ros2-rover:dev` with a stub `docker`: no rate
+  gives `-b 460800`, an explicit rate wins, options after `--` still pass
+  through, and `udp [PORT]` is unchanged.
+
+**Next**
+- If L-1 changes the rate before it merges, change the default here too.
+- `docker/agent.sh` stops at its usage message under macOS's bash 3.2, even
+  for `udp 9999` (it did before this change too). It's documented as
+  Linux-only, so this only matters if someone tries it on a Mac.
+
+**Blockers**
+- None for this branch. Merging waits on the setup PR (#13) and the stack
+  below it.
+
 ## 2026-11-30: MM drove (MM-2 follow-up: robot image dependencies)
 
 Branch: `mm/fix/robot-image-deps`, stacked on `mm/feat/dev-desktop`.

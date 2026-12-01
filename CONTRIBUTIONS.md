@@ -37,6 +37,8 @@ Lead: SP. Team of 3; each person owns one workstream.
 - 2026-11-30: Browser desktop for RViz and Gazebo in the dev image
   (follow-up to MM-2): `rover-desktop`, `ROVER_GUI=1` for `docker/run.sh`,
   and `docker/test_desktop.sh`.
+- 2026-12-01: The micro-ROS agent's serial link defaults to 460800 baud, the
+  rate L-1 fixes, in `docker/agent.sh` and the Pi service (follow-up to MM-4).
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

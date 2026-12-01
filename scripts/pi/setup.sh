@@ -13,7 +13,7 @@
 #   ROVER_LIDAR_USB_ID   vendor:product[:serial] of the lidar's USB adapter
 #   ROVER_AGENT          micro-ROS agent service: serial, udp or off; default
 #                        serial if ROVER_ESP32_USB_ID is set, otherwise off
-#   ROVER_AGENT_BAUD     serial baud rate; default: the agent's, 115200
+#   ROVER_AGENT_BAUD     serial baud rate; default 460800 (docker/agent.sh)
 #   ROVER_AGENT_PORT     UDP port; default 8888
 # Unset settings are skipped. scripts/pi/usb_ids.sh prints the USB IDs.
 set -euo pipefail
