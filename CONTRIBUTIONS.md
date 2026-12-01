@@ -39,6 +39,9 @@ Lead: SP. Team of 3; each person owns one workstream.
   and `docker/test_desktop.sh`.
 - 2026-12-01: The micro-ROS agent's serial link defaults to 460800 baud, the
   rate L-1 fixes, in `docker/agent.sh` and the Pi service (follow-up to MM-4).
+- 2026-12-01: Link-drop handling, software part (plan task MM-8): the
+  `link_monitor` node in `rover_network`, the `rover_bringup` package with
+  the twist_mux config and launch file, and tests against a real twist_mux.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

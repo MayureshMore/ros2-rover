@@ -120,6 +120,37 @@ runs, listens on 8888 and starts again after a reboot; in serial mode, with
 a test udev rule that names one of the VM's serial ports `/dev/esp32`, udev
 add and remove events start and stop it. Not tested with a real ESP32.
 
+## 2026-12-01: Link-drop handling: twist_mux locks and the link monitor
+
+**Proposed** by MM (plan task MM-8, software part).
+- twist_mux (`rover_bringup/config/twist_mux.yaml`, plain Twist with
+  `use_stamped: false`) takes `cmd_vel/teleop` (priority 100) and
+  `cmd_vel/nav` (priority 10), each dropped after 0.5 s without a message,
+  the same as the rover's other 0.5 s stops.
+- Two locks, both priority 255, so they block every source: `e_stop` for
+  the operator (no timeout) and `link_lock` for the link monitor (0.5 s
+  timeout).
+- The link monitor (`rover_network/link_monitor`) locks while
+  `/wheel_states` is older than `stale_timeout_s` (0.5 s), and for
+  `recover_hold_s` (1.0 s) after it comes back, so a link that keeps
+  dropping doesn't let commands through in between. It starts locked.
+  Losing the agent, unplugging the ESP32 and a hung firmware all show up as
+  stale `/wheel_states`. Laptop Wi-Fi off during teleop is covered by the
+  teleop topic's 0.5 s timeout instead.
+- The monitor publishes `link_lock` at 10 Hz even when nothing changes,
+  and twist_mux locks once it hasn't heard from the monitor for 0.5 s
+  (twist_mux 4.5.0 counts a lock with a timeout as locked when it expires,
+  and at startup).
+- A separate `link_lock` topic instead of plan section 7.2's shared
+  `/e_stop`: with one topic, the monitor's 10 Hz `false` would overwrite an
+  operator's `true`. L-1 needs a `/link_lock` row.
+- When a lock is on, twist_mux drops commands but publishes nothing. The
+  motors stop through the base controller's zeros after 0.5 s without
+  `/cmd_vel`, and through the ESP32's own 0.5 s stop.
+- 0.5 s and 1.0 s are starting values, not measurements. The link-drop
+  trials (plan section 6) measure the time to stop on the rover, and these
+  change if those trials need it.
+
 ## 2026-11-30: Wi-Fi round-trip test tool
 
 **Proposed** by MM (plan task MM-6). `rover_network` has two nodes:

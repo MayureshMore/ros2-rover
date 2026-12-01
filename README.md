@@ -120,6 +120,24 @@ records the commit, marked `-dirty` if there were uncommitted changes. On
 macOS, Docker's VM is not on the Wi-Fi network by default, so the probe
 cannot reach the Pi from there; see `docs/handoff.md`.
 
+### Link-drop safety
+
+Every velocity source publishes to its own topic (`cmd_vel/teleop`,
+`cmd_vel/nav`), and twist_mux forwards the highest-priority one to
+`/cmd_vel` (plan task MM-8). Two locks block everything:
+
+- `/e_stop` (`std_msgs/Bool`): publish `true` to stop, `false` to release.
+- `/link_lock`: `rover_network`'s `link_monitor` sets it while the ESP32's
+  `/wheel_states` is more than 0.5 s old, and keeps it set for 1 s after
+  messages come back. It publishes at 10 Hz, and twist_mux locks if that
+  stops for 0.5 s, so a crashed monitor also stops the rover. The link
+  state is on `/diagnostics`.
+
+```bash
+ros2 launch rover_bringup twist_mux.launch.py   # use_sim_time:=true in sim
+ros2 topic pub --once /e_stop std_msgs/msg/Bool "{data: true}"
+```
+
 Lint and secret checks run on every commit through pre-commit:
 
 ```bash
