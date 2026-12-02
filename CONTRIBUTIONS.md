@@ -18,6 +18,9 @@ Lead: SP. Team of 3; each person owns one workstream.
 
 - 2026-12-01: `rover_navigation` (ZP-4): slam_toolbox config and launch, and
   a CI test that maps a synthetic room through the launch file.
+- 2026-12-01: Nav2 in sim (ZP-5, first part): Nav2 params and launch, the
+  sim goal list, the goal trial script and results code, and a CI test that
+  drives a goal with Nav2's loopback simulator.
 
 ## Shradha Pujari (SP): lead; hardware, ESP32 firmware and PID, odometry
 
