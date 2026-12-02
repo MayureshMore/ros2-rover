@@ -3,6 +3,28 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: SP drove (L-2 test protocols)
+
+Branch: `sp/docs/test-protocols`, based on `sp/chore/team-setup` (`main` is
+still empty). Firmware and interfaces work is on `sp/feat/firmware-skeleton`
+and `sp/docs/interfaces` with their own entries.
+
+**Done**
+- `docs/decisions.md`: a short preamble and one Proposed entry per test in
+  plan 2.1 section 6, with setup, trials, metric definitions and report.
+  Checked against MM's Wi-Fi runner (#21), link-drop entry (#16) and ZP's
+  Nav2 trials (#23).
+
+**Next**
+- MM: before the first link-drop run, settle how `stop_time_ms` is measured
+  when USB is unplugged or the agent is killed.
+- ZP: switch #23's final error to Gazebo's true pose in sim.
+- SP-3: record whether the ESP32 is powered from USB or the battery.
+- After #13 merges: rebase, open the PR (MM and ZP review).
+
+**Blockers**
+- #13 waits on Zeel's approval.
+
 ## 2026-11-29: MM drove
 
 Branch: `sp/chore/team-setup` (plan draft on `sp/docs/plan`)

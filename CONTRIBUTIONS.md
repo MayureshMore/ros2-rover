@@ -20,4 +20,6 @@ Lead: SP. Team of 3; each person owns one workstream.
 
 ## Shradha Pujari (SP): lead; hardware, ESP32 firmware and PID, odometry
 
-- Nothing merged yet.
+- 2026-12-01: L-2 test protocols (`sp/docs/test-protocols`): one dated entry per
+  test in `docs/decisions.md` (PID step, odometry drift, Wi-Fi link, link drop,
+  Nav2 goals), from plan 2.1 section 6 and the MM and ZP branches that run them.
