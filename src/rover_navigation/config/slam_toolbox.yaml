@@ -40,7 +40,10 @@ slam_toolbox:
     use_scan_barycenter: true
     minimum_travel_distance: 0.2  # changed from 0.5: a 6 x 4 m room needs denser scans
     minimum_travel_heading: 0.3  # changed from 0.5, for the same reason
-    check_min_dist_and_heading_precisely: false
+    # changed from false: with false, slam_toolbox only checks the distance travelled
+    # (shouldProcessScan), so turning on the spot never adds a scan. With true, a new
+    # scan is taken after minimum_travel_distance OR minimum_travel_heading.
+    check_min_dist_and_heading_precisely: true
     scan_buffer_size: 10
     scan_buffer_maximum_scan_distance: 10.0
     link_match_minimum_response_fine: 0.1

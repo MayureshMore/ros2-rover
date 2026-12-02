@@ -7,8 +7,9 @@ This catches the lifecycle pitfall (slam_toolbox started but never activated)
 and frame or topic mismatches between the params and the plan.
 
 The robot turns because slam_toolbox only takes a new scan after the robot has
-moved (minimum_travel_distance/heading); a single scan leaves wall cells with
-too few hits to count as occupied.
+moved; a single scan leaves wall cells with too few hits to count as occupied.
+Turning alone counts as moving only because the params set
+check_min_dist_and_heading_precisely: true, so this test also pins that.
 """
 
 import math
