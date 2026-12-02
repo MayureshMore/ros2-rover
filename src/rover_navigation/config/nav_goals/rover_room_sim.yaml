@@ -1,0 +1,32 @@
+# Fixed goal list for the sim goal trials (plan section 6: 20 goals, 1 attempt
+# each, success = SUCCEEDED within 120 s; L-2 makes the protocol final).
+#
+# Map: rover_room_sim, built with slam_toolbox from the Gazebo spawn pose
+# (0, 0, 0), so map coordinates match the world in rover_gazebo's
+# rover_room.sdf. Every goal is at least 0.5 m from the walls and the four
+# obstacles and at least 0.75 m from the start (test_goal_trials.py checks
+# this against the world file). Order spreads them across the room; the
+# robot drives from one goal to the next.
+map: rover_room_sim
+start: {x: 0.0, y: 0.0, yaw: 0.0}
+goals:  # [x_m, y_m, yaw_rad]
+  - [-2.50, 1.50, 0.0]
+  - [2.50, -1.50, 0.0]
+  - [2.50, 1.50, 0.0]
+  - [-1.50, -1.50, 0.0]
+  - [1.75, 0.00, 0.0]
+  - [-2.50, -0.25, 0.0]
+  - [0.50, 1.50, 0.0]
+  - [0.25, -1.50, 0.0]
+  - [-1.25, 0.25, 0.0]
+  - [-0.75, -0.75, 0.0]
+  - [-2.00, 0.75, 0.0]
+  - [-0.25, 1.00, 0.0]
+  - [0.75, -0.50, 0.0]
+  - [0.75, 0.50, 0.0]
+  - [1.75, -1.00, 0.0]
+  - [2.50, -0.50, 0.0]
+  - [2.50, 0.50, 0.0]
+  - [-1.75, -0.50, 0.0]
+  - [-1.75, 1.50, 0.0]
+  - [-0.75, -1.50, 0.0]

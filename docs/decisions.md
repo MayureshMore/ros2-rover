@@ -97,3 +97,19 @@ them again. Each was observed in a `ros:jazzy` container.
 - **Unresolved:** a Nav2 goal in simulation ended `ABORTED`; bt_navigator
   timed out waiting for `compute_path_to_pose`. That run shared the CPU with a
   firmware build, so the cause is not known yet.
+
+## 2026-12-01: Nav2 localises with AMCL on a saved map; RPP controller
+
+**Proposed** by ZP (ZP-5, `src/rover_navigation`).
+- Localisation for navigation on a saved map is AMCL (nav2_bringup's
+  `localization_launch.py`), not slam_toolbox's localisation mode. AMCL
+  loads the `.pgm`/`.yaml` that `map_saver_cli` writes in ZP-4;
+  slam_toolbox's localisation mode needs its own serialised pose graph
+  instead. So `map`->`odom` comes from slam_toolbox while mapping and from
+  AMCL while navigating; plan 7.2's frame table and `docs/interfaces.md`
+  (L-1) should say both.
+- The controller is Regulated Pure Pursuit, not nav2_bringup's default MPPI:
+  MPPI samples 2000 trajectories every cycle, which is a lot for the Pi 5
+  (decision 7) and for CI runners. The pre-kickoff draft also used RPP.
+- Speeds, accelerations and the robot radius in `nav2_params.yaml` are
+  placeholders until SP-5 and SP-6 measure the rover.
