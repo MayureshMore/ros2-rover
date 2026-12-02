@@ -16,6 +16,9 @@ Lead: SP. Team of 3; each person owns one workstream.
 - 2026-11-29: `docs/plan.md`, first draft and then version 2 (week-by-week
   tasks for all three, decisions, test protocols, interfaces) for the team
   to review.
+- 2026-12-01: Plan version 2.1, the split all three agreed in the plan PR
+  (rover tasks to SP, sim to ZP, results tables script to MM), with ZP's
+  review points; `CODEOWNERS` and the P3 row in `CLAUDE.md` to match.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 
