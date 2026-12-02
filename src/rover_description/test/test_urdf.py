@@ -1,6 +1,8 @@
 """The URDF builds, check_urdf accepts it, and it matches rover_geometry.yaml."""
 
+import importlib.util
 import math
+import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
@@ -26,8 +28,8 @@ REQUIRED_LINKS = {
 # Fixed by the /wheel_states interface: the ESP32 and Gazebo use these names.
 WHEEL_JOINTS = {'left_wheel_joint': 1.0, 'right_wheel_joint': -1.0}
 
+# placeholder is not here: SP removes it once every value is measured (L-1).
 GEOMETRY_KEYS = {
-    'placeholder',
     'wheel_radius_m',
     'wheel_width_m',
     'wheel_separation_m',
@@ -36,6 +38,8 @@ GEOMETRY_KEYS = {
     'chassis_height_m',
     'lidar_xyz_m',
     'lidar_rpy_rad',
+    'lidar_body_radius_m',
+    'lidar_body_height_m',
     'calibration',
 }
 
@@ -65,13 +69,32 @@ def joint(robot, name):
     return found
 
 
-def test_geometry_has_plan_keys(geometry):
+def check_geometry(geometry):
     assert GEOMETRY_KEYS <= geometry.keys()
     assert set(geometry['calibration']) == {'wheel_diameter_ratio', 'wheelbase_scale'}
     assert len(geometry['lidar_xyz_m']) == 3
     assert len(geometry['lidar_rpy_rad']) == 3
+    # Optional: present (true) while any value is a guess, removed by SP after that.
+    if 'placeholder' in geometry:
+        assert isinstance(geometry['placeholder'], bool)
     # Encoder ticks belong to the firmware config only (plan 7.3).
     assert not any('tick' in key for key in geometry)
+
+
+def test_geometry_has_plan_keys(geometry):
+    check_geometry(geometry)
+
+
+def test_geometry_without_placeholder_is_valid(geometry):
+    # SP-5 removes the flag; that must not fail this test.
+    measured = {k: v for k, v in geometry.items() if k != 'placeholder'}
+    check_geometry(measured)
+
+
+def test_placeholder_flag_matches_todo_marks(geometry):
+    # The flag stays while any line is marked TODO(measure), and goes after.
+    todo_left = 'TODO(measure)' in re.sub(r'^#.*$', '', GEOMETRY_FILE.read_text(), flags=re.M)
+    assert geometry.get('placeholder', False) == todo_left
 
 
 def test_check_urdf_accepts_model(urdf_xml, tmp_path):
@@ -111,10 +134,26 @@ def test_wheel_joints_match_geometry(robot, geometry):
 def test_wheel_links_use_geometry_radius(robot, geometry):
     for side in ('left', 'right'):
         link = robot.find(f"link[@name='{side}_wheel_link']")
-        for tag in ('visual', 'collision'):
-            cyl = link.find(f'{tag}/geometry/cylinder')
-            assert float(cyl.get('radius')) == pytest.approx(geometry['wheel_radius_m'])
-            assert float(cyl.get('length')) == pytest.approx(geometry['wheel_width_m'])
+        cyl = link.find('visual/geometry/cylinder')
+        assert float(cyl.get('radius')) == pytest.approx(geometry['wheel_radius_m'])
+        assert float(cyl.get('length')) == pytest.approx(geometry['wheel_width_m'])
+        # Sphere collision: a cylinder's contacts sit on its rim edges in Gazebo,
+        # which shrank the effective track and made sim turns ~15% too big (#6, S8).
+        sphere = link.find('collision/geometry/sphere')
+        assert sphere is not None, f'{side} wheel collision should be a sphere'
+        assert float(sphere.get('radius')) == pytest.approx(geometry['wheel_radius_m'])
+
+
+def test_lidar_body_comes_from_geometry(robot, geometry):
+    link = robot.find("link[@name='lidar_link']")
+    r, h = geometry['lidar_body_radius_m'], geometry['lidar_body_height_m']
+    for tag in ('visual', 'collision'):
+        cyl = link.find(f'{tag}/geometry/cylinder')
+        assert float(cyl.get('radius')) == pytest.approx(r)
+        assert float(cyl.get('length')) == pytest.approx(h)
+        assert floats(link.find(f'{tag}/origin').get('xyz')) == pytest.approx([0, 0, -h / 2])
+    # The body hangs below lidar_link, so its centre of mass does too.
+    assert floats(link.find('inertial/origin').get('xyz')) == pytest.approx([0, 0, -h / 2])
 
 
 def test_lidar_mount_matches_geometry(robot, geometry):
@@ -142,3 +181,30 @@ def test_every_non_root_link_has_positive_mass(robot):
         for axis in ('ixx', 'iyy', 'izz'):
             value = float(inertia.get(axis))
             assert value > 0 and math.isfinite(value)
+
+
+def load_launch(name):
+    pytest.importorskip('launch_ros')
+    spec = importlib.util.spec_from_file_location(name, PKG / 'launch' / f'{name}.launch.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.generate_launch_description()
+
+
+def test_description_launch_runs_only_robot_state_publisher():
+    ld = load_launch('description')
+    from launch_ros.actions import Node
+
+    assert [a.name for a in ld.get_launch_arguments()] == ['use_sim_time']
+    nodes = [e for e in ld.entities if isinstance(e, Node)]
+    assert [n.node_package for n in nodes] == ['robot_state_publisher']
+
+
+def test_display_launch_includes_description_launch():
+    ld = load_launch('display')
+    from launch.actions import IncludeLaunchDescription
+
+    assert {a.name for a in ld.get_launch_arguments()} >= {'use_sim_time', 'rviz', 'jsp'}
+    assert all(a.description != 'no description given' for a in ld.get_launch_arguments())
+    assert sum(isinstance(e, IncludeLaunchDescription) for e in ld.entities) == 1
+    assert 'description.launch.py' in (PKG / 'launch' / 'display.launch.py').read_text()

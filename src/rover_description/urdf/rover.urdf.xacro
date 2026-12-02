@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Rover model. Every dimension comes from config/rover_geometry.yaml. -->
+<!-- Rover model. Every dimension and mass comes from config/rover_geometry.yaml. -->
 <robot name="rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- Relative to this file. $(dirname) inside load_yaml fails on Jazzy
@@ -17,6 +17,8 @@
   <xacro:property name="caster_r" value="${geom['caster_radius_m']}"/>
   <xacro:property name="lidar_xyz" value="${geom['lidar_xyz_m']}"/>
   <xacro:property name="lidar_rpy" value="${geom['lidar_rpy_rad']}"/>
+  <xacro:property name="lidar_body_r" value="${geom['lidar_body_radius_m']}"/>
+  <xacro:property name="lidar_body_h" value="${geom['lidar_body_height_m']}"/>
 
   <material name="body_grey"><color rgba="0.6 0.6 0.6 1.0"/></material>
   <material name="tyre_black"><color rgba="0.1 0.1 0.1 1.0"/></material>
@@ -33,8 +35,9 @@
   </xacro:macro>
 
   <!-- Cylinder whose axis is the link's z axis. -->
-  <xacro:macro name="cylinder_inertial" params="m r h">
+  <xacro:macro name="cylinder_inertial" params="m r h z:=0">
     <inertial>
+      <origin xyz="0 0 ${z}" rpy="0 0 0"/>
       <mass value="${m}"/>
       <inertia ixx="${m * (3*r*r + h*h) / 12}" ixy="0" ixz="0"
                iyy="${m * (3*r*r + h*h) / 12}" iyz="0"
@@ -74,9 +77,12 @@
         <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
         <material name="tyre_black"/>
       </visual>
+      <!-- A sphere, not the cylinder: Gazebo puts a cylinder's ground contacts
+           on its rim edges, so the effective track was the inner-rim distance
+           (separation - width) and sim turns came out about 15% too big. The
+           sphere touches the floor at the wheel's centre plane. -->
       <collision>
-        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
-        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+        <geometry><sphere radius="${wheel_r}"/></geometry>
       </collision>
       <inertial>
         <mass value="${geom['wheel_mass_kg']}"/>
@@ -125,16 +131,18 @@
   <!-- lidar_link is the scan frame: the driver and Gazebo both publish
        /scan with frame_id lidar_link. -->
   <link name="lidar_link">
+    <!-- The body hangs below lidar_link, so its centre is half a height down. -->
     <visual>
-      <origin xyz="0 0 -0.0175" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.035" length="0.035"/></geometry>
+      <origin xyz="0 0 ${-lidar_body_h / 2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${lidar_body_r}" length="${lidar_body_h}"/></geometry>
       <material name="lidar_blue"/>
     </visual>
     <collision>
-      <origin xyz="0 0 -0.0175" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.035" length="0.035"/></geometry>
+      <origin xyz="0 0 ${-lidar_body_h / 2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${lidar_body_r}" length="${lidar_body_h}"/></geometry>
     </collision>
-    <xacro:cylinder_inertial m="${geom['lidar_mass_kg']}" r="0.035" h="0.035"/>
+    <xacro:cylinder_inertial m="${geom['lidar_mass_kg']}" r="${lidar_body_r}" h="${lidar_body_h}"
+                             z="${-lidar_body_h / 2}"/>
   </link>
 
   <joint name="lidar_joint" type="fixed">
