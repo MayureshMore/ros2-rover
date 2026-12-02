@@ -3,6 +3,44 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: MM drove (fixes from Zeel's reviews)
+
+Branch: `mm/fix/review-followups`, stacked on `mm/feat/monitor-view`.
+
+**Done**
+- #1: on a Linux host, `docker/run.sh` runs the container as the caller
+  (`--user`, `HOME=/tmp`), so `build/`, `install/` and `log/` stay theirs.
+  macOS and rootless Docker keep root; `ROVER_AS_ROOT=1` forces root.
+- #3: `ROVER_ESP32_USB_PATH` and `ROVER_LIDAR_USB_PATH` add a match on the
+  USB port (udev `ID_PATH`). `setup.sh` stops when both devices share an ID
+  with no different serial or port, checks the rules with `udevadm verify`,
+  and the rules now match the same udev properties `usb_ids.sh` prints.
+  `usb_ids.sh` prints the port path, flags devices that can't be told apart
+  by serial, and says when a serial can't be used.
+- #4: the agent service runs `/usr/local/lib/rover/agent.sh`, a root-owned
+  copy that `setup.sh` installs, not the script in the clone.
+- #5: `git_commit()` finds the clone from the installed package, so results
+  record the right commit wherever `ros2 run` starts; in the robot image it
+  falls back to `ROVER_COMMIT`, which `setup.sh` passes at build time. Git
+  runs with `--no-optional-locks`, so it never rewrites `.git/index` as
+  root. Default output goes to `results/<area>` in the clone. The probe's
+  reliability is now the last `network` CSV column and part of the run ID.
+  The decision entry gives the measured message sizes and proposes the QoS
+  per message for L-2.
+- #7: README note on the VNC port with `ROVER_NET=host` on Linux.
+- Checked: `setup.sh` in the Ubuntu 24.04 VM (bad settings stop it; two
+  devices on different ports pass `udevadm verify`; the udp agent runs from
+  the installed copy; `off` removes it); `usb_ids.sh` with a stub
+  `udevadm`; shellcheck clean; ruff clean; colcon tests in `ros2-rover:dev`.
+
+**Next**
+- Reply on #1, #3, #4, #5 and #7 with a link to this PR.
+- L-1 and plan section 7.4 need the `reliability` column in `network`.
+- Run `setup.sh` on the real Pi 5 (MM now has one).
+
+**Blockers**
+- Merging waits on the setup PR (#13) and the stack below this branch.
+
 ## 2026-12-01: MM drove (MM-9, laptop view)
 
 Branch: `mm/feat/monitor-view`, stacked on `mm/feat/monitoring-tools`.
