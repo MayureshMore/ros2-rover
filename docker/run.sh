@@ -9,12 +9,29 @@
 # ROVER_GUI=1 starts a desktop for RViz and Gazebo first (rover-desktop, see
 # docker/desktop.sh); open http://localhost:6080/vnc.html on the host.
 # ROVER_GUI_PORT changes the port.
+# On a Linux host the container runs as you, not root, so build/, install/ and
+# log/ in the clone stay yours. ROVER_AS_ROOT=1 runs it as root instead (for
+# apt install while experimenting).
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 image="${ROVER_IMAGE:-ros2-rover:dev}"
 flags=()
 if [ -t 0 ] && [ -t 1 ]; then
   flags+=(-it)
+fi
+case "${ROVER_AS_ROOT:-0}" in
+  0 | 1) ;;
+  *)
+    echo "run.sh: ROVER_AS_ROOT must be 0 or 1, not '${ROVER_AS_ROOT}'" >&2
+    exit 2
+    ;;
+esac
+# Docker Desktop and colima on macOS already give files written to the mount
+# to the host user, and rootless Docker maps the container's root to you, so
+# both keep root. The image has no home for your user ID, so HOME is /tmp.
+if [ "$(uname -s)" = Linux ] && [ "$(id -u)" != 0 ] && [ "${ROVER_AS_ROOT:-0}" = 0 ] &&
+  ! docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q rootless; then
+  flags+=(--user "$(id -u):$(id -g)" -e HOME=/tmp)
 fi
 case "${ROVER_NET:-}" in
   '') ;;

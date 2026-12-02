@@ -48,7 +48,14 @@ docker/test_desktop.sh      # checks the desktop page and its OpenGL
 
 Start RViz or Gazebo from that shell, or from a terminal on the desktop
 (right-click it). OpenGL runs on the CPU, so heavy scenes are slow. The page
-is reachable from this machine only.
+is reachable from this machine only. With `ROVER_NET=host` on a Linux laptop,
+the VNC server behind it also listens on the laptop's own `127.0.0.1:5901`,
+with no password, so other user accounts on that laptop could connect. That's
+fine on a personal laptop; on a shared machine, leave `ROVER_NET` unset while
+using the desktop.
+
+On a Linux host, `docker/run.sh` runs the container as you rather than root,
+so `build/`, `install/` and `log/` stay yours (`ROVER_AS_ROOT=1` for root).
 
 The ESP32 talks to ROS 2 through the micro-ROS agent, which runs in its own
 container (the official image, pinned in `docker/agent.sh`). On the Pi or a
