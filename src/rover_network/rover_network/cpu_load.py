@@ -26,7 +26,7 @@ from pathlib import Path
 
 import psutil
 
-from rover_network.rtt_results import git_commit, percentile
+from rover_network.rtt_results import git_commit, percentile, results_dir
 
 # Only ever append columns (plan section 7.4).
 CSV_COLUMNS = ['t_s', 'name', 'pid', 'cpu_core_percent', 'rss_mb']
@@ -205,7 +205,7 @@ def parse_args(argv):
         action='append',
         help='command-line substring to record; repeat it (default: the rover stack)',
     )
-    parser.add_argument('--out-dir', default='results/pi_cpu')
+    parser.add_argument('--out-dir', default=None, help='default: results/pi_cpu in the clone')
     parser.add_argument('--run-id', default=None, help='default: pi_cpu_<UTC time>')
     parser.add_argument('--driver', default='', help='initials of who ran it')
     parser.add_argument('--notes', default='')
@@ -221,7 +221,13 @@ def main(argv=None):
     matches = args.match or DEFAULT_MATCHES
     print(f'sampling every {args.interval} s for {args.duration} s: {", ".join(matches)}')
     csv_path, meta = run(
-        matches, args.duration, args.interval, args.out_dir, run_id, args.driver, args.notes
+        matches,
+        args.duration,
+        args.interval,
+        args.out_dir or results_dir('pi_cpu'),
+        run_id,
+        args.driver,
+        args.notes,
     )
     print(f'wrote {csv_path} and {csv_path.with_suffix(".json")}')
     for name, stats in meta['summary'].items():

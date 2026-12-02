@@ -175,11 +175,15 @@ ros2 run rover_network record_bag --label drift-ccw-1 -- --max-bag-duration 60
 Nav2, the base controller, twist_mux and others) once a second, and writes
 `results/pi_cpu/<run_id>.csv` and `.json` with a mean, p95 and max per
 process. This is the Pi CPU check for the laptop fallback (plan decision 7).
-Run it on the Pi with the stack running, either directly or in the robot
-image with `--pid=host` so it sees every process:
+Run it on the Pi with the stack running, in the robot image with
+`--pid=host` so it sees every process. From the clone on the Pi, mounting
+`results/` so the files land in the clone:
 
 ```bash
-ros2 run rover_network cpu_load --duration 300 --driver MM --notes "SLAM and Nav2"
+mkdir -p results
+docker run --rm --pid=host --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD/results:/ws/results" ros2-rover:robot \
+  ros2 run rover_network cpu_load --duration 300 --driver MM --notes "SLAM and Nav2"
 ```
 
 Lint and secret checks run on every commit through pre-commit:

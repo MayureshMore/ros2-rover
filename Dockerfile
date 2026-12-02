@@ -85,6 +85,10 @@ RUN source "/opt/ros/${ROS_DISTRO}/setup.bash" \
  && colcon build --base-paths src --packages-skip ${SIM_ONLY_PACKAGES} \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
  && rm -rf build log
+# The commit the image was built from, for results files written on the Pi,
+# where there is no clone inside the image (scripts/pi/setup.sh passes it).
+ARG ROVER_COMMIT=unknown
+ENV ROVER_COMMIT=${ROVER_COMMIT}
 
 FROM robot-deps AS dev
 ARG ROS_DISTRO

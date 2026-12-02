@@ -296,7 +296,13 @@ esac
 
 if [ "${build_image}" -eq 1 ]; then
   step 'Robot image'
-  docker build --target robot -t ros2-rover:robot "${repo}"
+  # Results files written in the image record this commit (ROVER_COMMIT).
+  # safe.directory: root reading the user's clone.
+  commit="$(git -c safe.directory="${repo}" -C "${repo}" rev-parse HEAD)"
+  if [ -n "$(git -c safe.directory="${repo}" --no-optional-locks -C "${repo}" status --porcelain)" ]; then
+    commit+=-dirty
+  fi
+  docker build --target robot --build-arg ROVER_COMMIT="${commit}" -t ros2-rover:robot "${repo}"
   step 'ros2 doctor'
   doctor="$(docker run --rm ros2-rover:robot ros2 doctor 2>/dev/null)"
   echo "${doctor}" | tail -n 3
