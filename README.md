@@ -46,9 +46,9 @@ Each owner adds entries for their workstream.
 ### SLAM ignored a rover that only turned (Zeel, ZP-4)
 
 **What failed.** `test_slam_runs.py` feeds slam_toolbox a synthetic 4 x 3 m
-room from a fake robot turning on the spot. The map never grew: slam_toolbox
-published the same 80 x 60 map, with 46 occupied cells, twelve times in 90 s,
-and its log showed nothing wrong after "Activating".
+room from a fake robot turning on the spot. The map never grew: every map
+slam_toolbox published over 90 s was the same 80 x 60 grid with 46 occupied
+cells, and its log showed nothing wrong after "Activating".
 
 **Why.** In slam_toolbox's `shouldProcessScan` (jazzy,
 `src/slam_toolbox_common.cpp`), with `check_min_dist_and_heading_precisely:
