@@ -57,6 +57,10 @@ Lead: SP. Team of 3; each person owns one workstream.
 - 2026-12-01: Bringup launch files (plan task MM-7): `sim.launch.py` and
   `robot.launch.py` with mapping and none modes, and `sim_cmd_vel`, which
   gives the sim the base controller's stop on a stale `/cmd_vel`.
+- 2026-12-01: Wi-Fi test runner (plan task MM-6, runs not done yet):
+  `scripts/network/wifi_runs.sh` runs the whole protocol from the laptop
+  with the echo on the Pi over SSH; discovery through Jazzy's
+  `ROS_AUTOMATIC_DISCOVERY_RANGE` and `ROS_STATIC_PEERS`.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

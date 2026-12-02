@@ -3,6 +3,39 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: MM drove (MM-6, Wi-Fi test runner)
+
+Branch: `mm/feat/wifi-test-runner`, stacked on `mm/feat/bringup-launch`.
+
+**Done**
+- `scripts/network/wifi_runs.sh --pi USER@HOST --driver MM` runs the MM-6
+  protocol: both RMWs, `twist` (50 Hz, reliable) and `scan` (10 Hz, best
+  effort), 3 runs of 5 minutes, with the echo started on the Pi over SSH
+  for each run. `--pi local` runs both ends here, and `--dry-run` prints
+  the commands.
+- Checked with `--pi local` on this Mac (colima, both ends in one VM, 5 s
+  runs): all four RMW and message cases wrote `results/network/` files with
+  the `reliability` column. Those were loopback numbers, so they were
+  deleted. With `ROS_AUTOMATIC_DISCOVERY_RANGE=OFF`, neither RMW found the
+  echo; with `LOCALHOST`, Cyclone did. A failed run stops the series with
+  a message and removes the echo container. shellcheck is clean.
+- Removed the stale local `ros2-rover:deps` image (5 GB). Docker's disk was
+  full (30 of 30 GB) and the robot image build failed with apt signature
+  errors.
+
+**Next**
+- The real runs, which need the laptop on the Pi's Wi-Fi. On this Mac,
+  colima's VM is behind NAT (192.168.5.x), so its containers can't reach the
+  Pi. Try `colima stop && colima start --network-address --network-mode
+  bridged --network-interface en0` (this restarts Docker, and the first run
+  may ask for sudo to set up socket_vmnet), or use a Linux laptop. Not
+  tried yet.
+- Pick `ROS_DOMAIN_ID` at the sync; then the RMW decision entry from the
+  results.
+
+**Blockers**
+- The laptop's network path to the Pi (above).
+
 ## 2026-12-01: MM drove (MM-7, bringup launch files)
 
 Branch: `mm/feat/bringup-launch`, stacked on `mm/fix/review-followups`.
