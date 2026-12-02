@@ -4,10 +4,11 @@
 #
 # MM  = @MayureshMore   networking, micro-ROS agent link, link-drop handling,
 #                       remote access and monitoring, CI and Docker
-# ZP  = @zeelpatel2     URDF, Gazebo simulation, base controller (odometry),
-#                       slam_toolbox and Nav2
+# ZP  = @zeelpatel2     URDF, Gazebo simulation, slam_toolbox and Nav2 in sim,
+#                       sim-to-real comparison
 # SP  = @Shradhapujari  lead; hardware, wiring, ESP32 firmware and PID,
-#                       drift tests and calibration
+#                       drift tests and calibration, and everything on the
+#                       rover: lidar, base controller, real map, Nav2 tuning
 
 # Default: the lead reviews anything not listed below.
 *                                   @Shradhapujari
@@ -23,11 +24,14 @@
 /src/rover_network/                 @MayureshMore
 /src/rover_bringup/                 @MayureshMore
 
-# ZP: URDF, simulation, base controller, SLAM and navigation
+# ZP: URDF and simulation
 /src/rover_description/             @zeelpatel2
 /src/rover_gazebo/                  @zeelpatel2
-/src/rover_base/                    @zeelpatel2
-/src/rover_navigation/              @zeelpatel2
+
+# Shared by SP and ZP (plan decisions 2 and 4): ZP wrote these in sim, SP owns
+# them on the rover. Each one's PRs ask the other for review.
+/src/rover_base/                    @Shradhapujari @zeelpatel2
+/src/rover_navigation/              @zeelpatel2 @Shradhapujari
 
 # SP: hardware, firmware, calibration
 /firmware/                          @Shradhapujari

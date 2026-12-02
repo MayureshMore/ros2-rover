@@ -75,6 +75,31 @@ path in sim, Fast DDS unless measured otherwise, a laptop fallback for SLAM
 and Nav2, and the test protocols in its section 6. Accepted when SP merges
 the plan PR.
 
+## 2026-12-01: Plan version 2.1: the rover tasks move to SP
+
+**Proposed** by MM; ZP and SP agreed in the plan PR's comments, with ZP's
+and SP's changes included. Accepted when SP merges the plan PR. It replaces
+plan v2's decisions 2 and 4:
+- Every task that runs on the rover is SP's: the lidar driver on the Pi,
+  the real-room map and Nav2 tuning and goal trials on the rover (ZP-7 to
+  ZP-9 become SP-8 to SP-10), and a new SP-11, the base controller on the
+  rover with `/odom` covariances from SP-7's drift numbers. Motor commands
+  need SP present anyway, so the rover path waits on one person instead of
+  two.
+- ZP keeps simulation: ZP-1 to ZP-6, and two new tasks nothing waits on,
+  ZP-10 (the sim matches the real rover) and ZP-11 (sim-to-real
+  comparison). ZP handles the ESP32 reboot in the base controller (ZP-3)
+  before it merges; then `rover_base` moves to SP.
+- ZP reviews SP's `rover_base` and `rover_navigation` PRs and helps tune
+  Nav2 remotely during SP-10.
+- The results tables script moves from L-3 to MM (MM-10).
+- Cost: SP's estimate goes from 17 to 22 sessions, most of them on the
+  rover, and peaks in W5-W6. If that slips, SP-11's covariances and SP-10's
+  first tuning pass go into the W8 buffer.
+
+The P3 row in the team `CLAUDE.md` changes with it; the same row must be
+copied to the other three repos.
+
 ## 2026-11-29: Commit trailer for AI assistance (open)
 
 **Open.** Team `CLAUDE.md` section 4 says to keep the `Co-Authored-By` trailer
