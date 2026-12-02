@@ -56,7 +56,8 @@ choose best effort; no publisher may.
 |---|---|---|---|---|
 | `/cmd_vel/teleop` | `geometry_msgs/Twist` | teleop → twist_mux (priority 100) | on demand | |
 | `/cmd_vel/nav` | `geometry_msgs/Twist` | Nav2 collision_monitor → twist_mux (priority 10) | on demand | |
-| `/e_stop` | `std_msgs/Bool` | operator or link monitor → twist_mux lock (priority 255) | on change | |
+| `/e_stop` | `std_msgs/Bool` | operator → twist_mux lock (priority 255) | on change | `true` stops everything until `false` is sent |
+| `/link_lock` | `std_msgs/Bool` | link monitor → twist_mux lock (priority 255) | 10 Hz | `true` while `/wheel_states` is over 0.5 s old; the lock has a 0.5 s timeout, so driving also stops if the monitor dies. Separate from `/e_stop` so the monitor's "all clear" never cancels an operator stop. |
 | `/cmd_vel` | `geometry_msgs/Twist` | twist_mux → base controller (real); also bridged to Gazebo DiffDrive (sim) | on demand | Plain `Twist`; twist_mux `use_stamped: false` |
 | `/wheel_cmd` | `std_msgs/Float32MultiArray` | base controller → ESP32 | 50 Hz, always | `[left_rad_s, right_rad_s]`; zeros once `/cmd_vel` is over 0.5 s old (section 4) |
 | `/wheel_states` | `sensor_msgs/JointState` | ESP32 (real) or Gazebo (sim) → base controller | 50 Hz | Section 4 |
@@ -65,7 +66,7 @@ choose best effort; no publisher may.
 | `/scan` | `sensor_msgs/LaserScan` | RPLIDAR driver or Gazebo → slam_toolbox, Nav2 | TODO(measure) | `frame_id: lidar_link`; subscribers use best effort (sensor data QoS) |
 | `/wheel_debug` | `std_msgs/Float32MultiArray` | ESP32 → PID step tool | 50 Hz | `[esp_time_s, l_target, l_meas, l_duty, r_target, r_meas, r_duty]`; targets and speeds in rad/s, duty in [-1, 1] |
 | `/motor_config` | `std_msgs/Float32MultiArray` | PID step tool → ESP32 | on demand | `[kp, ki, kd, kff, max_accel]`; section 4 |
-| `/diagnostics` | `diagnostic_msgs/DiagnosticArray` | link monitor → monitoring | 1 Hz | |
+| `/diagnostics` | `diagnostic_msgs/DiagnosticArray` | link monitor, twist_mux → diagnostic_aggregator on the laptop (MM-9) | 1 Hz | |
 | `/clock` | `rosgraph_msgs/Clock` | Gazebo → all nodes | sim only | Nodes run with `use_sim_time: true` in sim |
 
 ## 4. ESP32 link
@@ -150,9 +151,13 @@ are only ever appended, never renamed or reordered.
 |---|---|---|
 | `pid_step` | `t_s, wheel, target_rad_s, measured_rad_s, duty` | SP |
 | `odom_drift` | `trial, direction, calibrated, x_err_m, y_err_m, theta_err_deg` | SP |
-| `network` | `run, rmw, msg, rate_hz, sent, received, rtt_p50_ms, rtt_p95_ms` | MM |
+| `network` | `run, rmw, msg, rate_hz, sent, received, rtt_p50_ms, rtt_p95_ms, reliability` | MM |
 | `link_drop` | `trial, cause, stopped, stop_time_ms` | MM |
 | `nav_goals` | `trial, env, goal_x_m, goal_y_m, result, time_s, final_error_m` | ZP |
+| `pi_cpu` | `t_s, name, pid, cpu_core_percent, rss_mb` | MM |
+
+- `network.reliability` is `reliable` or `best_effort`. Over Wi-Fi, reliable QoS turns loss into resends, so it shows as higher round-trip times rather than lost messages; each run records which QoS it used.
+- `pi_cpu.cpu_core_percent` is percent of one core, so 400 means all four cores of the Pi 5 are busy. It is the data behind plan decision 7 (laptop fallback).
 
 ## 7. Sim and real differences
 

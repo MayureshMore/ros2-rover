@@ -85,6 +85,17 @@ team needs to pick one rule and update `CLAUDE.md` in all four repos.
 - Calibration factors follow UMBmark: `wheel_diameter_ratio` = D_right /
   D_left, `wheelbase_scale` multiplies the separation.
 
+## 2026-12-02: No AI attribution in commits, PRs or files
+
+**Proposed** by SP; ZP agreed (#13 review, #14). Settles the open 2026-11-29
+entry on the commit trailer. Commits, PR descriptions and repo files carry no
+AI attribution: no `Co-Authored-By` trailer for an AI, no "Generated with"
+footer. Every commit is still authored by the person who did the work, and
+`CONTRIBUTIONS.md` still records who did what.
+
+Team `CLAUDE.md` section 4 says the opposite and changes only with all three
+agreeing; MM to confirm on #14, then the same edit goes into all four repos.
+
 ## Pitfalls seen in the pre-kickoff draft (2026-11-29)
 
 Not decisions; things the draft hit on Jazzy, recorded so nobody loses time on
