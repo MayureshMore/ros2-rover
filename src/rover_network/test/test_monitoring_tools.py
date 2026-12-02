@@ -4,9 +4,11 @@ import csv
 import json
 import subprocess
 import sys
+import time
 import uuid
 from datetime import datetime
 
+import psutil
 import pytest
 
 from rover_network import cpu_load, record_bag
@@ -74,6 +76,13 @@ def test_cpu_load_measures_a_busy_process(tmp_path):
         [sys.executable, '-c', f'import time  # {token}\nwhile True: pass'],
     )
     try:
+        # On a slow (emulated arm64) CI runner the new process can still be
+        # starting when Popen returns; the sampler would then only find it at
+        # the first sample and leave that sample out.
+        deadline = time.monotonic() + 10.0
+        while cpu_load.match_name(psutil.Process(busy.pid).cmdline(), [token]) is None:
+            assert time.monotonic() < deadline, 'the busy process never showed its command line'
+            time.sleep(0.05)
         csv_path, meta = cpu_load.run(
             [token], 2.0, 0.5, tmp_path, 'test_run', driver='test', notes=''
         )
