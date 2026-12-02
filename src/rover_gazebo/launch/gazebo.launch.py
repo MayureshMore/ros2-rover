@@ -3,13 +3,22 @@
     ros2 launch rover_gazebo gazebo.launch.py                 # with the Gazebo window
     ros2 launch rover_gazebo gazebo.launch.py headless:=true  # server only (CI, no GPU)
 
-Teleop in another terminal (it publishes Twist on /cmd_vel):
+Teleop in another terminal, with this file on its own (it publishes Twist on
+/cmd_vel, which the bridge passes to DiffDrive):
 
     ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
-The base controller (rover_base) is not started here; MM-7's sim.launch.py
-includes this file and starts it. Without it there is no odom frame, so use
-base_link as RViz's fixed frame.
+Under rover_bringup's sim.launch.py (MM-7), which includes this file, teleop
+goes through twist_mux instead:
+
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=cmd_vel/teleop
+
+The base controller (rover_base) is not started here; sim.launch.py starts
+it. Without it there is no odom frame, so use base_link as RViz's fixed frame.
+
+DiffDrive has no command timeout: it keeps the last /cmd_vel until a new one
+arrives. sim.launch.py puts a node in front of it that sends zeros after
+0.5 s, as the base controller does on the rover.
 """
 
 from launch import LaunchDescription
