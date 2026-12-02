@@ -26,7 +26,9 @@
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>geometry_msgs</test_depend>
   <test_depend>launch_ros</test_depend>
+  <test_depend>nav2_lifecycle_manager</test_depend>
   <test_depend>nav2_loopback_sim</test_depend>
+  <test_depend>nav2_simple_commander</test_depend>
   <test_depend>nav_msgs</test_depend>
   <test_depend>rclpy</test_depend>
   <test_depend>ros2launch</test_depend>

@@ -22,6 +22,8 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_slam_runs test/test_slam_runs.py TIMEOUT 180)
   ament_add_pytest_test(test_nav2_config test/test_nav2_config.py TIMEOUT 120)
   ament_add_pytest_test(test_goal_trials test/test_goal_trials.py TIMEOUT 120)
+  # Nav2 with the loopback simulator drives one goal; needs the installed package.
+  ament_add_pytest_test(test_nav2_runs test/test_nav2_runs.py TIMEOUT 300)
 endif()
 
 ament_package()

@@ -16,8 +16,12 @@ Arguments:
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.conditions import LaunchConfigurationEquals
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.conditions import IfCondition
+from launch.substitutions import (
+    EqualsSubstitution,
+    LaunchConfiguration,
+    PathJoinSubstitution,
+)
 from launch_ros.substitutions import FindPackageShare
 from nav2_common.launch import RewrittenYaml
 
@@ -56,7 +60,9 @@ def generate_launch_description():
                     'params_file': params,
                     'autostart': autostart,
                 }.items(),
-                condition=LaunchConfigurationEquals('localization', 'amcl'),
+                condition=IfCondition(
+                    EqualsSubstitution(LaunchConfiguration('localization'), 'amcl')
+                ),
             ),
             IncludeLaunchDescription(
                 PathJoinSubstitution([bringup, 'launch', 'navigation_launch.py']),
