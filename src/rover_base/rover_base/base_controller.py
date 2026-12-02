@@ -7,6 +7,7 @@ JointStatePublisher is bridged to /wheel_states), plan decisions 1 and 5.
     ros2 run rover_base base_controller --ros-args -p geometry_file:=/path/rover_geometry.yaml
 """
 
+import math
 from pathlib import Path
 
 import rclpy
@@ -14,6 +15,7 @@ from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry
 from rclpy.duration import Duration
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float32MultiArray
@@ -51,6 +53,10 @@ class BaseController(Node):
         self._odom_frame = self.declare_parameter('odom_frame', 'odom').value
         self._base_frame = self.declare_parameter('base_frame', 'base_link').value
         self._publish_tf = self.declare_parameter('publish_tf', True).value
+        # A wheel can't turn this far between two /wheel_states (pi rad per message is
+        # about 25 rev/s at 50 Hz). A bigger change means the ESP32 rebooted and its
+        # positions restarted at 0, so that step is dropped instead of integrated.
+        self._max_wheel_step_rad = self.declare_parameter('max_wheel_step_rad', math.pi).value
 
         self.geom = load_geometry(geometry_file)
         self.get_logger().info(f'geometry from {geometry_file}: {self.geom}')
@@ -64,7 +70,12 @@ class BaseController(Node):
         self._joint_pub = self.create_publisher(JointState, 'joint_states', 10)
         self._tf = TransformBroadcaster(self) if self._publish_tf else None
         self.create_subscription(Twist, 'cmd_vel', self._on_cmd_vel, 10)
-        self.create_subscription(JointState, 'wheel_states', self._on_wheel_states, 10)
+        # Best effort receives from reliable and best-effort publishers alike (micro-ROS
+        # examples often publish best effort), and odometry integrates positions, so an
+        # occasional lost message costs nothing.
+        self.create_subscription(
+            JointState, 'wheel_states', self._on_wheel_states, qos_profile_sensor_data
+        )
         self.create_timer(1.0 / rate_hz, self._send_wheel_cmd)
 
     # Command path -------------------------------------------------------------
@@ -77,7 +88,10 @@ class BaseController(Node):
         if self._last_cmd is None:
             return 0.0, 0.0
         msg, received = self._last_cmd
-        if self.get_clock().now() - received > self._cmd_timeout:
+        age_ns = (self.get_clock().now() - received).nanoseconds
+        # A negative age means the clock went back (Gazebo restarted with
+        # use_sim_time): treat the command as stale, not as fresh.
+        if age_ns < 0 or age_ns > self._cmd_timeout.nanoseconds:
             return 0.0, 0.0
         return wheel_speeds(msg.linear.x, msg.angular.z, self.geom)
 
@@ -108,7 +122,17 @@ class BaseController(Node):
             return
         prev_left, prev_right, prev_stamp = self._last_wheels
         self._last_wheels = (left, right, stamp)
-        self.pose = integrate(self.pose, left - prev_left, right - prev_right, self.geom)
+        d_left, d_right = left - prev_left, right - prev_right
+        if max(abs(d_left), abs(d_right)) > self._max_wheel_step_rad or stamp < prev_stamp:
+            # ESP32 reboot (positions back near 0) or a clock that went back: take the
+            # new positions as the reference and keep the pose where it was.
+            self.get_logger().warn(
+                f'dropped a /wheel_states step (left {d_left:.2f} rad, right {d_right:.2f} '
+                'rad, or stamp went back); new reference taken, pose kept'
+            )
+            self._publish_joint_states(msg, i_left, i_right, stamp)
+            return
+        self.pose = integrate(self.pose, d_left, d_right, self.geom)
 
         if len(msg.velocity) > max(i_left, i_right):
             v, w = body_twist(msg.velocity[i_left], msg.velocity[i_right], self.geom)
