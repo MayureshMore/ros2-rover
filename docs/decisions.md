@@ -72,16 +72,6 @@ keep the `Co-Authored-By` trailer Claude Code adds. MM's own Claude Code
 settings say never to add AI attribution to commits or PRs, so the setup
 commits have no such trailer. The team needed to pick one rule.
 
-## 2026-12-02: No AI attribution in commits, PRs or files
-
-**Proposed** by SP on #14. None of MM's or ZP's commits carry a trailer
-either, so this matches what all three already do. Commits, PR
-descriptions and repo files carry no `Co-Authored-By` trailer for Claude and
-no "Generated with" footer. Section 4 of the team `CLAUDE.md` now says so.
-Authorship rules are unchanged: each commit is authored by the person who did
-the work. The same `CLAUDE.md` line goes to the other three repos through their
-leads.
-
 ## 2026-11-30: ESP32 link, QoS and wheel-state timestamps (L-1)
 
 **Proposed** by SP in `docs/interfaces.md`.
@@ -97,14 +87,19 @@ leads.
 
 ## 2026-12-02: No AI attribution in commits, PRs or files
 
-**Proposed** by SP; ZP agreed (#13 review, #14). Settles the open 2026-11-29
-entry on the commit trailer. Commits, PR descriptions and repo files carry no
-AI attribution: no `Co-Authored-By` trailer for an AI, no "Generated with"
-footer. Every commit is still authored by the person who did the work, and
-`CONTRIBUTIONS.md` still records who did what.
+**Proposed** by SP on #14. ZP voted for it in the #13 review ("my vote is no
+AI attribution trailer"). MM's own settings already add none, and none of MM's
+or ZP's commits carry a trailer. Settles the open 2026-11-29 entry on the
+commit trailer.
 
-Team `CLAUDE.md` section 4 says the opposite and changes only with all three
-agreeing; MM to confirm on #14, then the same edit goes into all four repos.
+Commits, PR descriptions and repo files carry no AI attribution: no
+`Co-Authored-By` trailer for an AI, no "Generated with" footer. Every commit is
+still authored by the person who did the work, and `CONTRIBUTIONS.md` still
+records who did what.
+
+Section 4 of the team `CLAUDE.md` now says so. That file changes only with all
+three agreeing, so this becomes Accepted when MM confirms on #14; then the same
+line goes into the other three repos through their leads.
 
 ## Pitfalls seen in the pre-kickoff draft (2026-11-29)
 
