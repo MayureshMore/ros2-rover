@@ -24,6 +24,13 @@ def test_frames_and_topics_follow_the_plan(params):
     assert params['mode'] == 'mapping'
 
 
+def test_turning_on_the_spot_adds_scans(params):
+    # Without this, slam_toolbox only counts distance travelled, so a rover that turns
+    # in place to look around never adds a scan.
+    assert params['check_min_dist_and_heading_precisely'] is True
+    assert params['minimum_travel_heading'] > 0
+
+
 def test_laser_range_is_sane(params):
     assert 0 <= params['min_laser_range'] < params['max_laser_range']
     assert params['resolution'] > 0
