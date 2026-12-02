@@ -120,6 +120,32 @@ runs, listens on 8888 and starts again after a reboot; in serial mode, with
 a test udev rule that names one of the VM's serial ports `/dev/esp32`, udev
 add and remove events start and stop it. Not tested with a real ESP32.
 
+## 2026-12-01: Wi-Fi test runs and DDS discovery settings
+
+**Proposed** by MM (plan task MM-6).
+- **Runner:** `scripts/network/wifi_runs.sh` runs the plan section 6
+  protocol from the laptop. For each RMW (Fast DDS, Cyclone DDS), message
+  and run, it starts `rtt_echo` on the Pi over SSH (robot image, host
+  network, same RMW), runs `rtt_probe` on the laptop, and stops the echo.
+  That is 2 RMWs x 2 messages x 3 runs x 5 minutes, about an hour. A failed
+  run stops the series, because it usually means the two ends can't see
+  each other.
+- **QoS per message**, as proposed in "Wi-Fi round-trip test tool": `twist`
+  reliable at 50 Hz, `scan` best_effort at 10 Hz. `--reliability` overrides
+  both, for a run that shows raw loss.
+- **Discovery** uses Jazzy's settings rather than per-RMW XML files, so one
+  set of variables covers both RMWs: `ROS_AUTOMATIC_DISCOVERY_RANGE`
+  (default `SUBNET`, multicast) and, on a network that blocks multicast,
+  `ROS_STATIC_PEERS` with the laptop's and the Pi's addresses. Checked on
+  one machine: with `OFF`, neither Fast DDS nor Cyclone DDS found the echo
+  within 30 s; with the default and with `LOCALHOST`, both did.
+- **`ROS_DOMAIN_ID`:** a fixed value other than 0 (the default everyone
+  starts with), so other ROS 2 users on the same Wi-Fi don't mix with the
+  rover. Any value from 1 to 101 works; each of us sets the same one in
+  `.env`. The team picks it at the next sync.
+- **RMW choice:** made from the `results/network/` runs, in a new entry once
+  they exist. TODO(measure).
+
 ## 2026-12-01: Bringup launch files, and a stale-command stop in sim
 
 **Proposed** by MM (plan task MM-7). `rover_bringup` has `sim.launch.py`

@@ -123,8 +123,22 @@ ros2 run rover_network rtt_probe --ros-args -p msg:=twist -p rate_hz:=50.0 \
 The probe writes `results/network/<run_id>.csv` and `.json`. It times each
 message on its own clock, so the two clocks need not agree, and a message
 that never comes back counts as lost. Commit before a real run: the `.json`
-records the commit, marked `-dirty` if there were uncommitted changes. On
-macOS, Docker's VM is not on the Wi-Fi network by default, so the probe
+records the commit, marked `-dirty` if there were uncommitted changes.
+
+`scripts/network/wifi_runs.sh` runs the whole protocol from the laptop:
+both RMWs, `twist` at 50 Hz (reliable) and `scan` at 10 Hz (best effort),
+3 runs of 5 minutes each, so about an hour. It starts the echo on the Pi
+over SSH, in the robot image with the same RMW, for each run. DDS settings
+(`ROS_DOMAIN_ID`, `ROS_AUTOMATIC_DISCOVERY_RANGE`, `ROS_STATIC_PEERS`) come
+from `.env` and go to both ends.
+
+```bash
+docker/run.sh colcon build --base-paths src          # once
+scripts/network/wifi_runs.sh --pi <user>@rover.local --driver MM --notes "home Wi-Fi, 3 m"
+scripts/network/wifi_runs.sh --pi local --driver MM --runs 1 --duration 5 --dry-run   # see the commands
+```
+
+On macOS, Docker's VM is not on the Wi-Fi network by default, so the probe
 cannot reach the Pi from there; see `docs/handoff.md`.
 
 ### Bringing up the stack
