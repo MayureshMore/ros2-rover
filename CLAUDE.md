@@ -71,7 +71,7 @@ Types: `feat`, `fix`, `exp` (experiment run or config), `data` (dataset scripts,
 - Pair work: the author is the human who drove; add `Co-authored-by: Name <email>` for each other human who actively contributed to that commit.
 - Never author a commit as a human who did not do that work, and never "balance" commits between people. If MM does part of another person's workstream, MM is the author and `CONTRIBUTIONS.md` says so.
 - Never ask for, store or type another person's password, token or SSH key. Never change global git config or the gh login unless the human asks.
-- Keep the `Co-Authored-By` trailer that Claude Code adds. Do not hide AI assistance; reviewers and interviewers may ask.
+- No AI attribution in commits, PRs or files: no `Co-Authored-By` trailer for Claude, no "Generated with" footer (team decision, `docs/decisions.md`, 2026-12-02).
 - Commit at least 3 times a week per active project, in small steps. Git history is part of the proof that the work happened.
 
 ## 5. Experiments and results

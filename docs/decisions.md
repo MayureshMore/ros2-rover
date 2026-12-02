@@ -67,10 +67,20 @@ is pushed to `main` directly.
 
 ## 2026-11-29: Commit trailer for AI assistance (open)
 
-**Open.** Team `CLAUDE.md` section 4 says to keep the `Co-Authored-By` trailer
-Claude Code adds. MM's own Claude Code settings say never to add AI
-attribution to commits or PRs, so the setup commits have no such trailer. The
-team needs to pick one rule and update `CLAUDE.md` in all four repos.
+**Superseded** by the 2026-12-02 entry below. Team `CLAUDE.md` section 4 said to
+keep the `Co-Authored-By` trailer Claude Code adds. MM's own Claude Code
+settings say never to add AI attribution to commits or PRs, so the setup
+commits have no such trailer. The team needed to pick one rule.
+
+## 2026-12-02: No AI attribution in commits, PRs or files
+
+**Proposed** by SP on #14. None of MM's or ZP's commits carry a trailer
+either, so this matches what all three already do. Commits, PR
+descriptions and repo files carry no `Co-Authored-By` trailer for Claude and
+no "Generated with" footer. Section 4 of the team `CLAUDE.md` now says so.
+Authorship rules are unchanged: each commit is authored by the person who did
+the work. The same `CLAUDE.md` line goes to the other three repos through their
+leads.
 
 ## 2026-11-30: ESP32 link, QoS and wheel-state timestamps (L-1)
 
