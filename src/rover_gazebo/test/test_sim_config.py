@@ -102,6 +102,8 @@ def test_wheel_states_come_from_the_joint_state_publisher(robot, bridge):
     jsp = plugin(robot, 'gz::sim::systems::JointStatePublisher')
     assert jsp.findtext('topic') == bridge['wheel_states']['gz_topic_name']
     assert [j.text for j in jsp.findall('joint_name')] == ['left_wheel_joint', 'right_wheel_joint']
+    # Same rate as the ESP32's /wheel_states (docs/interfaces.md section 3).
+    assert float(jsp.findtext('update_rate')) == pytest.approx(50.0)
 
 
 def test_lidar_publishes_scan_in_lidar_link(robot, bridge):

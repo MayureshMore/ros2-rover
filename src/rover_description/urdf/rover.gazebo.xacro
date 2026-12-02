@@ -25,10 +25,13 @@
       <child_frame_id>base_link</child_frame_id>
     </plugin>
 
-    <!-- Wheel positions and velocities, bridged to /wheel_states. -->
+    <!-- Wheel positions and velocities, bridged to /wheel_states. 50 Hz like
+         the ESP32 (docs/interfaces.md); without update_rate it publishes
+         every physics step (500 Hz with the 2 ms step). -->
     <plugin filename="gz-sim-joint-state-publisher-system"
             name="gz::sim::systems::JointStatePublisher">
       <topic>/model/rover/wheel_states</topic>
+      <update_rate>50</update_rate>
       <joint_name>left_wheel_joint</joint_name>
       <joint_name>right_wheel_joint</joint_name>
     </plugin>
