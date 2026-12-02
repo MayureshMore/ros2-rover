@@ -227,17 +227,20 @@ fi
 step 'micro-ROS agent service'
 unit=/etc/systemd/system/rover-microros-agent.service
 docker_bin="$(command -v docker)"
-# The unit runs docker/agent.sh from this clone. serial: systemd starts it
-# when /dev/esp32 appears and stops it when the ESP32 is unplugged; udp: it
-# starts at boot. Restart=always restarts the agent if it exits.
+# The unit runs a root-owned copy of docker/agent.sh, so editing the clone
+# can't change what the root service runs; run this script again after
+# changing agent.sh. serial: systemd starts it when /dev/esp32 appears and
+# stops it when the ESP32 is unplugged; udp: it starts at boot.
+# Restart=always restarts the agent if it exits.
+agent_bin=/usr/local/lib/rover/agent.sh
 agent_unit() {
   local transport="$1" start wanted binds=''
   if [ "${transport}" = serial ]; then
-    start="\"${repo}/docker/agent.sh\" serial /dev/esp32${ROVER_AGENT_BAUD:+ ${ROVER_AGENT_BAUD}}"
+    start="${agent_bin} serial /dev/esp32${ROVER_AGENT_BAUD:+ ${ROVER_AGENT_BAUD}}"
     binds=$'BindsTo=dev-esp32.device\nAfter=dev-esp32.device'
-    wanted=dev-esp32.device
+    wanted='dev-esp32.device'
   else
-    start="\"${repo}/docker/agent.sh\" udp ${ROVER_AGENT_PORT:-8888}"
+    start="${agent_bin} udp ${ROVER_AGENT_PORT:-8888}"
     wanted=multi-user.target
   fi
   cat <<EOF
@@ -265,7 +268,8 @@ EOF
 }
 case "${agent}" in
   serial | udp)
-    docker pull "$("${repo}/docker/agent.sh" image)"
+    install -D -m 0755 -o root -g root "${repo}/docker/agent.sh" "${agent_bin}"
+    docker pull "$("${agent_bin}" image)"
     # Disable first, so a changed [Install] section (serial vs udp) applies.
     systemctl disable --now rover-microros-agent.service 2>/dev/null || true
     agent_unit "${agent}" | cat -s >"${unit}"
@@ -285,6 +289,7 @@ case "${agent}" in
       rm -f "${unit}"
       systemctl daemon-reload
     fi
+    rm -f "${agent_bin}"
     echo 'agent service off (set ROVER_AGENT, or ROVER_ESP32_USB_ID for serial)'
     ;;
 esac
