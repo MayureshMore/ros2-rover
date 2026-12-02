@@ -15,8 +15,8 @@ Numbers not measured yet are `TODO(measure)`.
 |---|---|---|
 | `src/rover_description/` | ZP | URDF/xacro, RViz config, display launch; `config/rover_geometry.yaml` (shared with SP, section 5) |
 | `src/rover_gazebo/` | ZP | Worlds, `ros_gz_bridge` config, sim launch |
-| `src/rover_base/` | ZP | Base controller (kinematics and odometry) and its tests |
-| `src/rover_navigation/` | ZP | slam_toolbox and Nav2 params, launch, saved maps, goal trial script |
+| `src/rover_base/` | SP and ZP | Base controller (kinematics and odometry) and its tests. ZP wrote it (ZP-3); SP owns changes after #8 merges (SP-11). Each reviews the other's PRs. |
+| `src/rover_navigation/` | ZP and SP | slam_toolbox and Nav2 params, launch, saved maps, goal trial script. ZP: sim config and trials (ZP-4, ZP-5); SP: real-room map and Nav2 on the rover (SP-9, SP-10). |
 | `src/rover_calibration/` | SP | PID step tool, drift test and calibration scripts, plots |
 | `firmware/` | SP | ESP32 PlatformIO project |
 | `hardware/`, `docs/wiring.md` | SP | BOM, wiring diagram, photos |
@@ -153,11 +153,12 @@ are only ever appended, never renamed or reordered.
 | `odom_drift` | `trial, direction, calibrated, x_err_m, y_err_m, theta_err_deg` | SP |
 | `network` | `run, rmw, msg, rate_hz, sent, received, rtt_p50_ms, rtt_p95_ms, reliability` | MM |
 | `link_drop` | `trial, cause, stopped, stop_time_ms` | MM |
-| `nav_goals` | `trial, env, goal_x_m, goal_y_m, result, time_s, final_error_m` | ZP |
+| `nav_goals` | `trial, env, goal_x_m, goal_y_m, result, time_s, final_error_m` | ZP (`env=sim`), SP (`env=real`) |
 | `pi_cpu` | `t_s, name, pid, cpu_core_percent, rss_mb` | MM |
 
 - `network.reliability` is `reliable` or `best_effort`. Over Wi-Fi, reliable QoS turns loss into resends, so it shows as higher round-trip times rather than lost messages; each run records which QoS it used.
 - `pi_cpu.cpu_core_percent` is percent of one core, so 400 means all four cores of the Pi 5 are busy. It is the data behind plan decision 7 (laptop fallback).
+- `nav_goals`: sim and real runs use the same trial script and columns. `final_error_m` is measured against Gazebo's true pose in sim and against floor marks on the rover; each run's `.json` records which.
 
 ## 7. Sim and real differences
 
@@ -172,8 +173,8 @@ are only ever appended, never renamed or reordered.
 
 | Item | Owner | Due |
 |---|---|---|
-| ESP32 reboot resets `/wheel_states` positions to 0. The base controller should drop that one delta (for example, reset its reference when position jumps back towards 0 or the stamp goes backwards) instead of adding a jump to the odometry. | ZP | before ZP-8 |
+| ESP32 reboot resets `/wheel_states` positions to 0. The base controller should drop that one delta (for example, reset its reference when position jumps back towards 0 or the stamp goes backwards) instead of adding a jump to the odometry. | ZP, in #8 | before #8 merges |
 | Set the Gazebo JointStatePublisher `update_rate` to 50 (check that Harmonic's plugin takes it), so sim matches the rover's `/wheel_states` rate. | ZP | ZP-2 review |
-| RPLIDAR model, `/scan` rate, sample count and range; then update the sim lidar placeholders. | SP (SP-1), then ZP | W2 |
+| RPLIDAR model, `/scan` rate, sample count and range; then update the sim lidar placeholders. | SP (SP-1), then ZP (ZP-10) | W2, W5 |
 | `ROS_DOMAIN_ID` and `RMW_IMPLEMENTATION` values (both in `.env.example`, empty). | MM (MM-6) | W4 |
 | Confirm `micro_ros_platformio` builds on the pinned platform (`espressif32@9.0.0`, Arduino-ESP32 core 4.x). | SP (SP-4) | W3 |
