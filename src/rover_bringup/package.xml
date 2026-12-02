@@ -3,17 +3,26 @@
 <package format="3">
   <name>rover_bringup</name>
   <version>0.1.0</version>
-  <description>Launch files and configuration that bring up the rover stack: twist_mux and its locks, and the laptop's monitoring view.</description>
+  <description>Launch files and configuration that bring up the rover stack: the robot and sim launch files, twist_mux and its locks, and the laptop's monitoring view.</description>
   <maintainer email="m_more1@u.pacific.edu">Mayuresh More</maintainer>
   <license>TODO</license>
 
   <exec_depend>diagnostic_aggregator</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>rover_network</exec_depend>
   <exec_depend>rqt_robot_monitor</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>twist_mux</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <!-- robot.launch.py and sim.launch.py also include rover_base,
+       rover_description, rover_gazebo and rover_navigation. They join this
+       list once their PRs (#6, #8, #9, #10) merge: until then rosdep can't
+       resolve them, and the image build would fail. rover_gazebo then also
+       goes into the robot image's ROBOT_SKIP_KEYS, as it is sim only. -->
 
   <test_depend>ament_index_python</test_depend>
   <test_depend>diagnostic_msgs</test_depend>

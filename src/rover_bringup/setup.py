@@ -22,4 +22,9 @@ setup(
     description='Launch files and configuration that bring up the rover stack.',
     license='TODO',
     tests_require=['pytest'],
+    entry_points={
+        'console_scripts': [
+            'sim_cmd_vel = rover_bringup.sim_cmd_vel:main',
+        ],
+    },
 )
