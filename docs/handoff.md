@@ -3,6 +3,38 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: ZP drove (ZP-5 Nav2 in sim, first part)
+
+Branch: `zp/feat/nav2-sim`, stacked on `zp/feat/slam-sim` (PR #23, draft).
+
+**Done**
+- `config/nav2_params.yaml` from nav2_bringup's jazzy file: `base_link`
+  everywhere, Regulated Pure Pursuit instead of MPPI (parameter names checked
+  against jazzy's source), `enable_stamped_cmd_vel: false` set explicitly,
+  `robot_radius` 0.16 m covering `rover_geometry.yaml`, placeholder speeds.
+- `launch/navigation.launch.py`: Nav2's own localization (AMCL) and
+  navigation launches; `cmd_vel_topic` sets the collision monitor's output
+  (`/cmd_vel/nav` once twist_mux exists); `localization:=none` when
+  something else gives `map`->`odom`.
+- Goal trials: `config/nav_goals/rover_room_sim.yaml` (start pose and 20
+  goals, each 0.5 m clear of the sim world's walls and obstacles),
+  `rover_navigation/goal_trials.py` (Wilson 95% interval, results files per
+  plan 7.4) and `scripts/nav_goal_trials.py` (nav2_simple_commander runner).
+- Decision entry (Proposed): AMCL on the saved map, RPP controller.
+- CI test with Nav2's loopback simulator (no Gazebo): Nav2 comes up on a
+  5 x 4 m map and a goal ends SUCCEEDED near the target.
+
+**Next**
+- The draft's aborted goals: the loopback test passes, so the remaining
+  suspects are Gazebo-side (CPU, real-time factor, `use_sim_time`).
+- Real sim trials need the saved sim map (ZP-4), #8, #9 and L-2's protocol
+  (final position source: Gazebo's true pose or the estimate).
+- MM-7: launch `rover_navigation/navigation.launch.py` with
+  `cmd_vel_topic:=/cmd_vel/nav`.
+
+**Blockers**
+- No Docker on ZP's laptop for Gazebo runs; L-2 not written yet.
+
 ## 2026-12-01: ZP drove (ZP-4 slam_toolbox in sim, first version)
 
 Branch: `zp/feat/slam-sim`, off `sp/chore/team-setup` (PR #10, draft).
