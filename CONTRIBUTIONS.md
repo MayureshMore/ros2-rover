@@ -42,6 +42,9 @@ Lead: SP. Team of 3; each person owns one workstream.
 - 2026-12-01: Link-drop handling, software part (plan task MM-8): the
   `link_monitor` node in `rover_network`, the `rover_bringup` package with
   the twist_mux config and launch file, and tests against a real twist_mux.
+- 2026-12-01: Monitoring tools (plan task MM-9, tools only): `record_bag`
+  for MCAP bags of the rover's topics, and `cpu_load`, which writes
+  `results/pi_cpu/` for the Pi CPU check.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

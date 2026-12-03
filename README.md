@@ -138,6 +138,29 @@ ros2 launch rover_bringup twist_mux.launch.py   # use_sim_time:=true in sim
 ros2 topic pub --once /e_stop std_msgs/msg/Bool "{data: true}"
 ```
 
+### Recording and CPU load
+
+`record_bag` records every topic in plan section 7.2 (plus `/map`, `/tf`
+and `/link_lock`) to an MCAP bag named `rosbag2_<date>_<time>[_label]`,
+which git ignores. Record on the Pi when you can: a bag recorded on the
+laptop also records whatever the Wi-Fi drops. Arguments after `--` go to
+`ros2 bag record`.
+
+```bash
+ros2 run rover_network record_bag --label drift-ccw-1 -- --max-bag-duration 60
+```
+
+`cpu_load` samples CPU and memory of the rover's processes (slam_toolbox,
+Nav2, the base controller, twist_mux and others) once a second, and writes
+`results/pi_cpu/<run_id>.csv` and `.json` with a mean, p95 and max per
+process. This is the Pi CPU check for the laptop fallback (plan decision 7).
+Run it on the Pi with the stack running, either directly or in the robot
+image with `--pid=host` so it sees every process:
+
+```bash
+ros2 run rover_network cpu_load --duration 300 --driver MM --notes "SLAM and Nav2"
+```
+
 Lint and secret checks run on every commit through pre-commit:
 
 ```bash

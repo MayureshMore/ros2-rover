@@ -120,6 +120,26 @@ runs, listens on 8888 and starts again after a reboot; in serial mode, with
 a test udev rule that names one of the VM's serial ports `/dev/esp32`, udev
 add and remove events start and stop it. Not tested with a real ESP32.
 
+## 2026-12-01: Bag recording and the Pi CPU check
+
+**Proposed** by MM (plan task MM-9, tools only).
+- `record_bag` records a fixed topic list, the section 7.2 topics plus
+  `/map`, `/tf`, `/tf_static`, `/link_lock` and `/rosout`, as MCAP (the
+  Jazzy default storage). Bags go to `rosbag2_*` folders, which
+  `.gitignore` already covers. Bags never go in git; ones worth keeping go
+  to Hugging Face like other data.
+- `cpu_load` measures with psutil, so it needs no ROS graph. Its unit is
+  percent of one core, so 400 means all four cores of a Pi 5 are busy, and
+  processes and the whole system share one column. A process matches on
+  its program path, not its whole command line, so `ros2 run` wrappers and
+  shells that mention a node don't count as that node.
+- New results area `results/pi_cpu/`, columns
+  `t_s, name, pid, cpu_core_percent, rss_mb`. Plan section 7.4 and L-1
+  need a row for it.
+- What load counts as too much for the Pi is TODO(measure). The first
+  run with slam_toolbox and Nav2 on the Pi decides it, together with SLAM's
+  update rate.
+
 ## 2026-12-01: Link-drop handling: twist_mux locks and the link monitor
 
 **Proposed** by MM (plan task MM-8, software part).
