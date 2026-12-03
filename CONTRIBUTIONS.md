@@ -61,6 +61,8 @@ Lead: SP. Team of 3; each person owns one workstream.
   `scripts/network/wifi_runs.sh` runs the whole protocol from the laptop
   with the echo on the Pi over SSH; discovery through Jazzy's
   `ROS_AUTOMATIC_DISCOVERY_RANGE` and `ROS_STATIC_PEERS`.
+- 2026-12-01: Raspberry Pi OS (Debian 13) support in `scripts/pi/setup.sh`
+  (follow-up to MM-3), for MM's Pi 5.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

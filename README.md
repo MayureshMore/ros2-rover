@@ -76,9 +76,10 @@ docker/test_agent.sh   # micro-ROS demo client through the agent, both direction
 
 ### Raspberry Pi
 
-1. Flash Ubuntu Server 24.04 LTS (64-bit) for the Raspberry Pi with Raspberry
-   Pi Imager. In its OS customisation settings, set the user, an SSH public
-   key and the Wi-Fi network.
+1. Flash Ubuntu Server 24.04 LTS (64-bit) or Raspberry Pi OS (64-bit,
+   Debian 13) with Raspberry Pi Imager. In its OS customisation settings, set
+   the user, an SSH public key and the Wi-Fi network. ROS 2 runs in the
+   `robot` image either way, so the Pi's own OS only needs Docker.
 2. Boot the Pi, SSH in, clone this repo, and in the clone run:
 
 ```bash
