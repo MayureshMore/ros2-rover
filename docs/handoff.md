@@ -3,6 +3,56 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-03: ZP drove (ZP-2 done: sim drive test, review fixes)
+
+Branch: `zp/feat/gazebo` (#9), stacked on `zp/feat/urdf` (#6).
+
+**Done**
+- `rover_gazebo/test/test_sim_drives.py`: starts `gazebo.launch.py
+  headless:=true` in CI, drives at 0.2 m/s through `/cmd_vel` and checks the
+  wheels, the 50 Hz `/wheel_states` rate, `/scan` hitting the walls in
+  `lidar_link`, and the stop. It passes on GitHub's runner, which meets
+  ZP-2's done-when in its `/wheel_states` form.
+- From MM's review: JointStatePublisher `update_rate` 50; the docstring
+  points teleop at `cmd_vel/teleop` under `sim.launch.py`. The turn error is
+  fixed in #6 (sphere wheel collisions).
+- Rebased onto `main` after the setup PR (#13) merged.
+
+**Next**
+- Merge after #6. DiffDrive has no command timeout; MM's `sim_cmd_vel` in
+  #20 covers it for now. Driving Gazebo from `/wheel_cmd` goes with ZP-10.
+
+**Blockers**
+- None for this PR.
+
+## 2026-11-30: ZP drove (ZP-2 Gazebo world, first version)
+
+Branch: `zp/feat/gazebo`, stacked on `zp/feat/urdf`. Plan task ZP-2.
+
+**Done**
+- `rover_description/urdf/rover.gazebo.xacro`: DiffDrive (moves the model
+  from `/cmd_vel`; its odometry and TF go to `/model/rover/gz_*` topics that
+  are never bridged), JointStatePublisher for the two wheel joints, a
+  `gpu_lidar` on `lidar_link` (placeholder 360 samples, 10 Hz, 0.15-12 m
+  until SP-1 names the model), frictionless caster.
+- `src/rover_gazebo`: `worlds/rover_room.sdf` (6 x 4 m room, 4 obstacles,
+  Sensors system on ogre2, 2 ms physics step), `config/gz_bridge.yaml`
+  (`/clock`, `/cmd_vel`, `/wheel_states`, `/scan` only) and
+  `launch/gazebo.launch.py` (`headless`, `world`, `use_sim_time`, spawn pose).
+- `test/test_sim_config.py`: world systems, static obstacles, exactly the
+  planned bridge topics, DiffDrive odometry not bridged, DiffDrive geometry
+  equals the YAML, wheel states and scan topics match the bridge.
+
+**Next**
+- Run it in the dev image (`rover-desktop`): teleop moves the rover, record a
+  GIF under 1 MB or `/wheel_states` following the keys. Not run yet: no
+  Docker on ZP's laptop.
+- Then drive it with the base controller (#8) and compare `/odom` with
+  Gazebo's pose (TODO(measure)).
+
+**Blockers**
+- Same as before: no Docker here; ask MM for a sim run or set up Docker.
+
 ## 2026-11-30: ZP drove (ZP-1 URDF)
 
 Branch: `zp/feat/urdf`, off `sp/chore/team-setup`. Plan task ZP-1.
