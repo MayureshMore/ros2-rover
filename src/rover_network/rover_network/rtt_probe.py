@@ -20,7 +20,8 @@ Parameters:
     run              run number, the first CSV column
     driver           initials of the person running the test
     notes            free text for the .json file
-    output_dir       where the results go (default results/network)
+    output_dir       where the results go (default results/network in the
+                     clone, wherever it is started from)
     wait_for_echo_s  give up if no echo is found within this time
 """
 
@@ -32,7 +33,7 @@ import rclpy
 from rclpy.node import Node
 
 from rover_network.rtt_common import make_message, make_qos, message_type
-from rover_network.rtt_results import git_commit, summarise, write_results
+from rover_network.rtt_results import git_commit, results_dir, summarise, write_results
 
 
 class RttProbe(Node):
@@ -51,7 +52,7 @@ class RttProbe(Node):
         self.run = int(param('run', 1))
         self.driver = param('driver', '')
         self.notes = param('notes', '')
-        self.output_dir = param('output_dir', 'results/network')
+        self.output_dir = param('output_dir', '') or results_dir('network')
         self.wait_for_echo_s = float(param('wait_for_echo_s', 30.0))
         if self.rate_hz <= 0 or self.duration_s <= 0:
             raise ValueError('rate_hz and duration_s must be positive')
@@ -115,9 +116,11 @@ class RttProbe(Node):
     def _finish(self):
         self._drain_timer.cancel()
         rmw = rclpy.get_rmw_implementation_identifier()
-        row = summarise(self.run, rmw, self.msg_name, self.rate_hz, self._seq, self._rtts_ms)
+        row = summarise(
+            self.run, rmw, self.msg_name, self.rate_hz, self._seq, self._rtts_ms, self.reliability
+        )
         date = datetime.now(UTC)
-        run_id = f'{date:%Y%m%dT%H%M%SZ}-{rmw}-{self.msg_name}-run{self.run}'
+        run_id = f'{date:%Y%m%dT%H%M%SZ}-{rmw}-{self.msg_name}-{self.reliability}-run{self.run}'
         meta = {
             'commit': git_commit(),
             'config': None,

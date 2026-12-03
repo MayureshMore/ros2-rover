@@ -11,11 +11,14 @@
 #   ROVER_NTP_SERVER     time server, e.g. the laptop; default: Ubuntu's pool
 #   ROVER_ESP32_USB_ID   vendor:product[:serial] of the ESP32's USB port
 #   ROVER_LIDAR_USB_ID   vendor:product[:serial] of the lidar's USB adapter
+#   ROVER_ESP32_USB_PATH USB port path (udev ID_PATH) the ESP32 is plugged into;
+#   ROVER_LIDAR_USB_PATH needed when both devices share an ID with no serial
 #   ROVER_AGENT          micro-ROS agent service: serial, udp or off; default
 #                        serial if ROVER_ESP32_USB_ID is set, otherwise off
 #   ROVER_AGENT_BAUD     serial baud rate; default 460800 (docker/agent.sh)
 #   ROVER_AGENT_PORT     UDP port; default 8888
-# Unset settings are skipped. scripts/pi/usb_ids.sh prints the USB IDs.
+# Unset settings are skipped. scripts/pi/usb_ids.sh prints the USB IDs and
+# port paths.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -68,12 +71,44 @@ name="${ROVER_HOSTNAME:-}"
 if [ -n "${name}" ] && ! [[ "${name}" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
   die "ROVER_HOSTNAME '${name}' is not a valid hostname"
 fi
+# Serials use the characters udev keeps in ID_SERIAL_SHORT.
 for var in ROVER_ESP32_USB_ID ROVER_LIDAR_USB_ID; do
   value="${!var:-}"
-  if [ -n "${value}" ] && ! [[ "${value}" =~ ^[0-9a-f]{4}:[0-9a-f]{4}(:[A-Za-z0-9._-]+)?$ ]]; then
+  if [ -n "${value}" ] && ! [[ "${value}" =~ ^[0-9a-f]{4}:[0-9a-f]{4}(:[A-Za-z0-9#+.:=@_-]+)?$ ]]; then
     die "${var} '${value}' must look like 10c4:ea60 or 10c4:ea60:SERIAL (scripts/pi/usb_ids.sh)"
   fi
 done
+for dev in ESP32 LIDAR; do
+  id_var="ROVER_${dev}_USB_ID"
+  path_var="ROVER_${dev}_USB_PATH"
+  value="${!path_var:-}"
+  [ -n "${value}" ] || continue
+  if ! [[ "${value}" =~ ^[A-Za-z0-9._:+-]+$ ]]; then
+    die "${path_var} '${value}' must be a udev ID_PATH like platform-xhci-hcd.0-usb-0:1:1.0 (scripts/pi/usb_ids.sh)"
+  fi
+  [ -n "${!id_var:-}" ] || die "${path_var} is set, so ${id_var} must be set too"
+done
+# Many ESP32 boards and lidar adapters use the same USB chip (a CP2102 is
+# 10c4:ea60), often with no serial or the same one. Then both rules match both
+# devices and /dev/esp32 and /dev/rplidar can point at the wrong one, so the
+# two must differ in serial or in port.
+if [ -n "${ROVER_ESP32_USB_ID:-}" ] && [ -n "${ROVER_LIDAR_USB_ID:-}" ]; then
+  IFS=: read -r esp_vendor esp_product esp_serial <<<"${ROVER_ESP32_USB_ID}"
+  IFS=: read -r lidar_vendor lidar_product lidar_serial <<<"${ROVER_LIDAR_USB_ID}"
+  if [ "${esp_vendor}:${esp_product}" = "${lidar_vendor}:${lidar_product}" ]; then
+    apart=0
+    if [ -n "${esp_serial}" ] && [ -n "${lidar_serial}" ] && [ "${esp_serial}" != "${lidar_serial}" ]; then
+      apart=1
+    fi
+    esp_path="${ROVER_ESP32_USB_PATH:-}"
+    lidar_path="${ROVER_LIDAR_USB_PATH:-}"
+    if [ -n "${esp_path}" ] && [ -n "${lidar_path}" ] && [ "${esp_path}" != "${lidar_path}" ]; then
+      apart=1
+    fi
+    [ "${apart}" -eq 1 ] ||
+      die "the ESP32 and the lidar both have USB ID ${esp_vendor}:${esp_product} and no different serial or port, so /dev/esp32 and /dev/rplidar could swap. Set ROVER_ESP32_USB_PATH and ROVER_LIDAR_USB_PATH to their two ports (scripts/pi/usb_ids.sh prints them)."
+  fi
+fi
 agent="${ROVER_AGENT:-}"
 if [ -z "${agent}" ]; then
   agent=off
@@ -153,20 +188,27 @@ fi
 
 step 'Serial device names'
 rules=/etc/udev/rules.d/99-rover-serial.rules
+# The rules match the udev properties that scripts/pi/usb_ids.sh prints; the
+# system's 60-serial.rules sets them on every USB serial device first.
 rule_for() {
-  local id="$1" link="$2" vendor product serial match
+  local id="$1" path="$2" link="$3" vendor product serial match
   IFS=: read -r vendor product serial <<<"${id}"
-  match="ATTRS{idVendor}==\"${vendor}\", ATTRS{idProduct}==\"${product}\""
+  match="ENV{ID_VENDOR_ID}==\"${vendor}\", ENV{ID_MODEL_ID}==\"${product}\""
   if [ -n "${serial}" ]; then
-    match+=", ATTRS{serial}==\"${serial}\""
+    match+=", ENV{ID_SERIAL_SHORT}==\"${serial}\""
+  fi
+  if [ -n "${path}" ]; then
+    match+=", ENV{ID_PATH}==\"${path}\""
   fi
   # TAG+="systemd" gives the link a device unit, which the agent service
   # follows (started on plug-in, stopped on unplug).
   echo "SUBSYSTEM==\"tty\", ${match}, SYMLINK+=\"${link}\", GROUP=\"dialout\", MODE=\"0660\", TAG+=\"systemd\""
 }
 rule_lines=()
-[ -z "${ROVER_ESP32_USB_ID:-}" ] || rule_lines+=("$(rule_for "${ROVER_ESP32_USB_ID}" esp32)")
-[ -z "${ROVER_LIDAR_USB_ID:-}" ] || rule_lines+=("$(rule_for "${ROVER_LIDAR_USB_ID}" rplidar)")
+[ -z "${ROVER_ESP32_USB_ID:-}" ] ||
+  rule_lines+=("$(rule_for "${ROVER_ESP32_USB_ID}" "${ROVER_ESP32_USB_PATH:-}" esp32)")
+[ -z "${ROVER_LIDAR_USB_ID:-}" ] ||
+  rule_lines+=("$(rule_for "${ROVER_LIDAR_USB_ID}" "${ROVER_LIDAR_USB_PATH:-}" rplidar)")
 if [ "${#rule_lines[@]}" -eq 0 ]; then
   rm -f "${rules}"
   echo 'ROVER_ESP32_USB_ID and ROVER_LIDAR_USB_ID not set; no /dev/esp32 or /dev/rplidar.'
@@ -177,6 +219,7 @@ else
     printf '%s\n' "${rule_lines[@]}"
   } >"${rules}"
   cat "${rules}"
+  udevadm verify "${rules}"
   udevadm control --reload
   udevadm trigger --subsystem-match=tty --action=add
 fi
@@ -184,17 +227,20 @@ fi
 step 'micro-ROS agent service'
 unit=/etc/systemd/system/rover-microros-agent.service
 docker_bin="$(command -v docker)"
-# The unit runs docker/agent.sh from this clone. serial: systemd starts it
-# when /dev/esp32 appears and stops it when the ESP32 is unplugged; udp: it
-# starts at boot. Restart=always restarts the agent if it exits.
+# The unit runs a root-owned copy of docker/agent.sh, so editing the clone
+# can't change what the root service runs; run this script again after
+# changing agent.sh. serial: systemd starts it when /dev/esp32 appears and
+# stops it when the ESP32 is unplugged; udp: it starts at boot.
+# Restart=always restarts the agent if it exits.
+agent_bin=/usr/local/lib/rover/agent.sh
 agent_unit() {
   local transport="$1" start wanted binds=''
   if [ "${transport}" = serial ]; then
-    start="\"${repo}/docker/agent.sh\" serial /dev/esp32${ROVER_AGENT_BAUD:+ ${ROVER_AGENT_BAUD}}"
+    start="${agent_bin} serial /dev/esp32${ROVER_AGENT_BAUD:+ ${ROVER_AGENT_BAUD}}"
     binds=$'BindsTo=dev-esp32.device\nAfter=dev-esp32.device'
-    wanted=dev-esp32.device
+    wanted='dev-esp32.device'
   else
-    start="\"${repo}/docker/agent.sh\" udp ${ROVER_AGENT_PORT:-8888}"
+    start="${agent_bin} udp ${ROVER_AGENT_PORT:-8888}"
     wanted=multi-user.target
   fi
   cat <<EOF
@@ -222,7 +268,8 @@ EOF
 }
 case "${agent}" in
   serial | udp)
-    docker pull "$("${repo}/docker/agent.sh" image)"
+    install -D -m 0755 -o root -g root "${repo}/docker/agent.sh" "${agent_bin}"
+    docker pull "$("${agent_bin}" image)"
     # Disable first, so a changed [Install] section (serial vs udp) applies.
     systemctl disable --now rover-microros-agent.service 2>/dev/null || true
     agent_unit "${agent}" | cat -s >"${unit}"
@@ -242,13 +289,20 @@ case "${agent}" in
       rm -f "${unit}"
       systemctl daemon-reload
     fi
+    rm -f "${agent_bin}"
     echo 'agent service off (set ROVER_AGENT, or ROVER_ESP32_USB_ID for serial)'
     ;;
 esac
 
 if [ "${build_image}" -eq 1 ]; then
   step 'Robot image'
-  docker build --target robot -t ros2-rover:robot "${repo}"
+  # Results files written in the image record this commit (ROVER_COMMIT).
+  # safe.directory: root reading the user's clone.
+  commit="$(git -c safe.directory="${repo}" -C "${repo}" rev-parse HEAD)"
+  if [ -n "$(git -c safe.directory="${repo}" --no-optional-locks -C "${repo}" status --porcelain)" ]; then
+    commit+=-dirty
+  fi
+  docker build --target robot --build-arg ROVER_COMMIT="${commit}" -t ros2-rover:robot "${repo}"
   step 'ros2 doctor'
   doctor="$(docker run --rm ros2-rover:robot ros2 doctor 2>/dev/null)"
   echo "${doctor}" | tail -n 3

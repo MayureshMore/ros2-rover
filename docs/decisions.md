@@ -199,12 +199,24 @@ or RViz open.
   need not agree. A message not back within `drain_s` (default 2 s) after
   the last send counts as lost.
 - `twist` is `geometry_msgs/TwistStamped`: a Twist plus a header that
-  carries the sequence number, so slightly larger than a bare Twist.
-  `scan` is `sensor_msgs/LaserScan` with `scan_points` ranges. The default
-  of 720 is a placeholder until ZP-7 measures the real scan.
+  carries the sequence number. Serialized, it is 68 to 76 bytes, depending
+  on the sequence number's digits, against 52 for the bare `Twist` on
+  `/cmd_vel` (measured with `rclpy.serialization`). So the `twist` results
+  are for a slightly larger message than `/cmd_vel`, not exact `/cmd_vel`
+  numbers. `scan` is `sensor_msgs/LaserScan` with `scan_points` ranges
+  (2936 bytes at the default 720). The default of 720 is a placeholder until
+  ZP-7 measures the real scan.
 - QoS is reliable by default, or best_effort. With reliable QoS, DDS
   resends lost samples, so a bad link shows up as longer round trips more
-  than as lost messages. L-2 should fix which one the protocol uses.
+  than as lost messages; best_effort shows the loss itself. Proposed for
+  L-2: test each message with the QoS its real topic gets, `twist` reliable
+  (like `/cmd_vel`) and `scan` best_effort (`/scan`'s subscribers use
+  sensor-data QoS), so no extra runs are needed. The reliability is the
+  last CSV column (appended, plan section 7.4) and part of the run ID.
+- The commit in the `.json` is the clone's that the code runs from, found
+  from the installed package rather than the current directory, so it is
+  right wherever `ros2 run` starts. In the robot image, which has no clone,
+  it is `ROVER_COMMIT`, which `scripts/pi/setup.sh` sets at build time.
 - The probe starts only once the echo is connected both ways, so discovery
   time does not count as loss.
 - Results follow plan section 7.4. The `.json` has the commit, date,

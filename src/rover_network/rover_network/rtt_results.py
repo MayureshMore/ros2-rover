@@ -3,6 +3,7 @@
 import csv
 import json
 import math
+import os
 import subprocess
 from pathlib import Path
 
@@ -16,6 +17,7 @@ CSV_COLUMNS = [
     'received',
     'rtt_p50_ms',
     'rtt_p95_ms',
+    'reliability',
 ]
 
 
@@ -35,7 +37,7 @@ def percentile(values, q):
     return ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo)
 
 
-def summarise(run, rmw, msg, rate_hz, sent, rtts_ms):
+def summarise(run, rmw, msg, rate_hz, sent, rtts_ms, reliability):
     """Build the CSV row for one run. Messages never echoed count as lost."""
 
     def ms(q):
@@ -51,21 +53,60 @@ def summarise(run, rmw, msg, rate_hz, sent, rtts_ms):
         'received': len(rtts_ms),
         'rtt_p50_ms': ms(50),
         'rtt_p95_ms': ms(95),
+        'reliability': reliability,
     }
 
 
-def git_commit(cwd='.'):
-    """Return HEAD's SHA, with -dirty if there are uncommitted changes."""
-    try:
-        sha = subprocess.run(
-            ['git', 'rev-parse', 'HEAD'], cwd=cwd, capture_output=True, text=True, check=True
-        ).stdout.strip()
-        dirty = subprocess.run(
-            ['git', 'status', '--porcelain'], cwd=cwd, capture_output=True, text=True, check=True
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return 'unknown'
-    return f'{sha}-dirty' if dirty else sha
+def _git(where, *args):
+    # A container running as root reads a clone that belongs to the host user,
+    # and git refuses that unless the directory is trusted. It is our own clone,
+    # and these commands only read it: --no-optional-locks stops `git status`
+    # from rewriting .git/index, which would leave it owned by root.
+    return subprocess.run(
+        ['git', '-c', 'safe.directory=*', '--no-optional-locks', '-C', str(where), *args],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
+def find_repo():
+    """Return the git work tree this code runs from, or None.
+
+    The colcon workspace is the repo itself, so the installed package (in
+    install/, or linked into src/) is inside the clone wherever `ros2 run` is
+    started from. The current directory is the fallback.
+    """
+    for start in (Path(__file__).resolve().parent, Path.cwd()):
+        try:
+            return Path(_git(start, 'rev-parse', '--show-toplevel'))
+        except (OSError, subprocess.CalledProcessError):
+            continue
+    return None
+
+
+def git_commit(repo=None):
+    """Return the commit of the code that runs.
+
+    HEAD's SHA of repo (default find_repo()), with -dirty if there are
+    uncommitted changes. Without a clone, as in the robot image, it is
+    ROVER_COMMIT, which scripts/pi/setup.sh sets when it builds the image.
+    """
+    repo = repo or find_repo()
+    if repo is not None:
+        try:
+            sha = _git(repo, 'rev-parse', 'HEAD')
+            dirty = _git(repo, 'status', '--porcelain')
+        except (OSError, subprocess.CalledProcessError):
+            pass
+        else:
+            return f'{sha}-dirty' if dirty else sha
+    return os.environ.get('ROVER_COMMIT') or 'unknown'
+
+
+def results_dir(area):
+    """Return results/<area> in the clone (or the current directory)."""
+    return (find_repo() or Path.cwd()) / 'results' / area
 
 
 def write_results(out_dir, run_id, row, meta):

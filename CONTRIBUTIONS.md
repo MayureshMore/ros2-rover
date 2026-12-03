@@ -47,6 +47,13 @@ Lead: SP. Team of 3; each person owns one workstream.
   `results/pi_cpu/` for the Pi CPU check.
 - 2026-12-01: Laptop monitoring view (plan task MM-9): `monitor.launch.py`
   with RViz (`monitor.rviz`), `rqt_robot_monitor` and `diagnostic_aggregator`.
+- 2026-12-01: Fixes from Zeel's reviews of #1, #3, #4, #5 and #7:
+  `docker/run.sh` runs as the host user on Linux; the Pi's udev rules can
+  match the USB port when the ESP32 and lidar share an ID, and setup.sh
+  stops when they would swap; the agent service runs a root-owned copy of
+  `agent.sh`; result files record the right commit from any directory (and
+  `ROVER_COMMIT` in the robot image) and the round-trip QoS; a README note
+  on the desktop's VNC port.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 
