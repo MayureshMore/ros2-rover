@@ -3,6 +3,40 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: MM drove (MM-8, software part: link monitor and twist_mux)
+
+Branch: `mm/feat/link-monitor`, stacked on `mm/fix/agent-baud`.
+
+**Done**
+- `rover_network/link_watch.py`: the lock decision as plain Python. It
+  locks while `/wheel_states` is over 0.5 s old and for 1 s after it comes
+  back, and it starts locked. 11 unit tests, including gaps shorter than the
+  check period and the sim clock jumping back.
+- `rover_network/link_monitor.py`: a node that publishes `link_lock` at
+  10 Hz and `/diagnostics` at 1 Hz.
+- New package `rover_bringup` with `config/twist_mux.yaml` (teleop, nav,
+  `e_stop` and `link_lock` locks) and `launch/twist_mux.launch.py`. MM-7's
+  `robot.launch.py` and `sim.launch.py` will include that launch file.
+- `rover_bringup` tests run the real twist_mux 4.5.0 with this config:
+  - teleop is blocked until `/wheel_states` has arrived for 1 s, and stops
+    once it goes stale;
+  - a dead monitor locks twist_mux through the lock timeout;
+  - `/e_stop` stops and releases.
+- In `ros2-rover:dev` (colima on the Mac), `colcon test` passed 23 of 23,
+  and ruff 0.17.6 is clean.
+
+**Next**
+- MM-7: `robot.launch.py` and `sim.launch.py` include
+  `twist_mux.launch.py`. They wait on ZP's packages (#6, #8, #9, #10).
+- MM-8 trials (plan section 6, link drop): on the rover with SP present,
+  once SP-4's firmware publishes `/wheel_states`. Still needed: a trial
+  script that writes `results/link_drop/`.
+- L-1: add `/link_lock` (`std_msgs/Bool`, link monitor to twist_mux, 10 Hz)
+  to the topic table. I'll ask Shradha on her L-1 PR.
+
+**Blockers**
+- Merging waits on the setup PR (#13) and the stack below this branch.
+
 ## 2026-12-01: MM drove (MM-4 follow-up: agent baud rate)
 
 Branch: `mm/fix/agent-baud`, stacked on `mm/fix/robot-image-deps`.

@@ -3,13 +3,15 @@
 <package format="3">
   <name>rover_network</name>
   <version>0.1.0</version>
-  <description>Network tools for the rover: round-trip latency and loss tests over DDS.</description>
+  <description>Network tools for the rover: round-trip latency and loss tests over DDS, and the link monitor.</description>
   <maintainer email="m_more1@u.pacific.edu">Mayuresh More</maintainer>
   <license>TODO</license>
 
+  <exec_depend>diagnostic_msgs</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
 
   <test_depend>python3-pytest</test_depend>
 

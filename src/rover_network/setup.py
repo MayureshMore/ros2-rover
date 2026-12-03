@@ -14,11 +14,15 @@ setup(
     zip_safe=True,
     maintainer='Mayuresh More',
     maintainer_email='m_more1@u.pacific.edu',
-    description='Network tools for the rover: round-trip latency and loss tests over DDS.',
+    description=(
+        'Network tools for the rover: round-trip latency and loss tests over DDS, '
+        'and the link monitor.'
+    ),
     license='TODO',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'link_monitor = rover_network.link_monitor:main',
             'rtt_echo = rover_network.rtt_echo:main',
             'rtt_probe = rover_network.rtt_probe:main',
         ],

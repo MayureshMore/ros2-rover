@@ -1,0 +1,31 @@
+# twist_mux picks one velocity source for /cmd_vel (docs/plan.md, section
+# 7.2). Topic names are relative so the node can run in a namespace in tests.
+# A lock with priority 255 blocks every source; a lock with a timeout above
+# zero also locks when its publisher goes quiet. See docs/decisions.md,
+# "Link-drop handling".
+twist_mux:
+  ros__parameters:
+    # Plain Twist in and out; Jazzy's twist_mux defaults to TwistStamped.
+    use_stamped: false
+    topics:
+      teleop:
+        topic: cmd_vel/teleop
+        timeout: 0.5
+        priority: 100
+      nav:
+        topic: cmd_vel/nav
+        timeout: 0.5
+        priority: 10
+    locks:
+      # The operator's stop: true stops everything until false is sent.
+      e_stop:
+        topic: e_stop
+        timeout: 0.0
+        priority: 255
+      # rover_network's link_monitor publishes this at 10 Hz: true while the
+      # ESP32's /wheel_states is stale. If the monitor stops publishing, the
+      # timeout locks too.
+      link:
+        topic: link_lock
+        timeout: 0.5
+        priority: 255
