@@ -138,6 +138,20 @@ ros2 launch rover_bringup twist_mux.launch.py   # use_sim_time:=true in sim
 ros2 topic pub --once /e_stop std_msgs/msg/Bool "{data: true}"
 ```
 
+### Watching the rover from the laptop
+
+`monitor.launch.py` opens RViz with `monitor.rviz` and `rqt_robot_monitor`
+on the laptop, for example inside `rover-desktop`. RViz shows the map,
+scan, odometry, robot model, TF and Nav2's global plan, and has the
+initial-pose and goal tools. `rqt_robot_monitor` shows `/diagnostics`
+grouped by `diagnostic_aggregator`, which also runs on the laptop: the ESP32
+link from the link monitor, twist_mux, and everything else under "Other".
+Everything arrives over DDS, so the view shows what the Wi-Fi delivers.
+
+```bash
+ros2 launch rover_bringup monitor.launch.py            # rviz:=false or robot_monitor:=false to skip one
+```
+
 ### Recording and CPU load
 
 `record_bag` records every topic in plan section 7.2 (plus `/map`, `/tf`

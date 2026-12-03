@@ -45,6 +45,8 @@ Lead: SP. Team of 3; each person owns one workstream.
 - 2026-12-01: Monitoring tools (plan task MM-9, tools only): `record_bag`
   for MCAP bags of the rover's topics, and `cpu_load`, which writes
   `results/pi_cpu/` for the Pi CPU check.
+- 2026-12-01: Laptop monitoring view (plan task MM-9): `monitor.launch.py`
+  with RViz (`monitor.rviz`), `rqt_robot_monitor` and `diagnostic_aggregator`.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

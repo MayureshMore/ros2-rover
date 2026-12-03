@@ -18,6 +18,29 @@ def test_twist_mux_launch_starts_twist_mux_and_the_link_monitor():
     assert sorted(n.node_package for n in nodes) == ['rover_network', 'twist_mux']
 
 
+def test_monitor_launch_starts_the_aggregator_robot_monitor_and_rviz():
+    description = get_launch_description_from_python_launch_file(
+        str(SHARE / 'launch' / 'monitor.launch.py')
+    )
+    nodes = [e for e in description.entities if isinstance(e, Node)]
+    assert sorted(n.node_package for n in nodes) == [
+        'diagnostic_aggregator',
+        'rqt_robot_monitor',
+        'rviz2',
+    ]
+
+
+def test_monitor_rviz_shows_the_rover_topics():
+    config = yaml.safe_load((SHARE / 'rviz' / 'monitor.rviz').read_text())
+    manager = config['Visualization Manager']
+    topics = {d['Topic']['Value'] for d in manager['Displays'] if 'Topic' in d}
+    assert topics == {'/map', '/scan', '/odom', '/plan'}
+    scan = next(d for d in manager['Displays'] if d['Name'] == 'LaserScan')
+    assert scan['Topic']['Reliability Policy'] == 'Best Effort'
+    tools = {t['Class']: t.get('Topic', {}).get('Value') for t in manager['Tools']}
+    assert tools['rviz_default_plugins/SetGoal'] == '/goal_pose'
+
+
 def test_config_blocks_every_source_with_both_locks():
     params = yaml.safe_load((SHARE / 'config' / 'twist_mux.yaml').read_text())
     params = params['twist_mux']['ros__parameters']

@@ -1,0 +1,14 @@
+# diagnostic_aggregator groups /diagnostics into /diagnostics_agg, which
+# rqt_robot_monitor shows as a tree. Status names start with the node name.
+# Anything no analyzer claims shows up under "Other".
+analyzers:
+  ros__parameters:
+    path: Rover
+    link:
+      type: diagnostic_aggregator/GenericAnalyzer
+      path: ESP32 link
+      startswith: ['link_monitor']
+    velocity:
+      type: diagnostic_aggregator/GenericAnalyzer
+      path: Velocity commands
+      startswith: ['twist_mux']
