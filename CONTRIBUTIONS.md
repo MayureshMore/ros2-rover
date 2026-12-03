@@ -54,6 +54,9 @@ Lead: SP. Team of 3; each person owns one workstream.
   `agent.sh`; result files record the right commit from any directory (and
   `ROVER_COMMIT` in the robot image) and the round-trip QoS; a README note
   on the desktop's VNC port.
+- 2026-12-01: Bringup launch files (plan task MM-7): `sim.launch.py` and
+  `robot.launch.py` with mapping and none modes, and `sim_cmd_vel`, which
+  gives the sim the base controller's stop on a stale `/cmd_vel`.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

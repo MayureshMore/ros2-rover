@@ -120,6 +120,38 @@ runs, listens on 8888 and starts again after a reboot; in serial mode, with
 a test udev rule that names one of the VM's serial ports `/dev/esp32`, udev
 add and remove events start and stop it. Not tested with a real ESP32.
 
+## 2026-12-01: Bringup launch files, and a stale-command stop in sim
+
+**Proposed** by MM (plan task MM-7). `rover_bringup` has `sim.launch.py`
+and `robot.launch.py`, each one command for the whole stack.
+- **Composition:** both include the owners' launch files rather than copying
+  their nodes: rover_gazebo's `gazebo.launch.py` (sim only), rover_base's
+  `base_controller.launch.py`, `twist_mux.launch.py`, and rover_navigation's
+  `slam.launch.py`. `robot.launch.py` starts robot_state_publisher itself,
+  because Gazebo's launch file does that in sim.
+- **Modes:** `mode:=mapping` (slam_toolbox, the default) or `mode:=none`.
+  `navigation` (Nav2 on a saved map) is added when ZP-5's Nav2 launch file
+  exists. A wrong value stops the launch (`choices`).
+- **Not in robot.launch.py:** the micro-ROS agent, which is a systemd
+  service on the Pi so it follows the ESP32's USB plug (MM-4); the lidar
+  driver, which ZP-7 picks (the apt `rplidar_ros` 2.1.0 has no RPLIDAR C1
+  launch file; Slamtec's `sllidar_ros2` lists the C1); and the laptop view.
+- **Stale-command stop in sim:** Gazebo's DiffDrive has no command timeout
+  (its only settings are velocity, acceleration and odometry rate) and
+  keeps the last `/cmd_vel`. On the rover, the base controller zeros
+  `/wheel_cmd` once `/cmd_vel` is 0.5 s old, so a twist_mux lock or a
+  stopped teleop stops the wheels. In sim, both left the rover driving: an
+  end-to-end check had it move 0.6 m in 3 s with `/e_stop` on.
+  `sim.launch.py` therefore remaps the Gazebo bridge to `cmd_vel_sim` and
+  runs `sim_cmd_vel`, which forwards `/cmd_vel` at 20 Hz and sends zeros
+  after 0.5 s. With it, the same check measured no movement (0.000 m over
+  2 to 3 s, after a 1.5 s settle) in both cases. Driving Gazebo from the base controller's `/wheel_cmd`
+  instead would test the real stop path. That is ZP's call for the sim.
+- **Dependencies:** `package.xml` lists ZP's four packages only after their
+  PRs merge, since rosdep can't resolve them before then and the image
+  build would fail. `rover_gazebo` then joins the robot image's
+  `ROBOT_SKIP_KEYS`.
+
 ## 2026-12-01: Laptop monitoring with RViz and rqt_robot_monitor
 
 **Proposed** by MM (plan task MM-9, laptop view). The plan left Foxglove

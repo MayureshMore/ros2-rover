@@ -3,6 +3,41 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-01: MM drove (MM-7, bringup launch files)
+
+Branch: `mm/feat/bringup-launch`, stacked on `mm/fix/review-followups`.
+
+**Done**
+- `sim.launch.py`: Gazebo (rover_gazebo), base controller, twist_mux with
+  the link monitor, slam_toolbox in `mode:=mapping`, and the laptop view
+  (`monitor:=false` to skip). `robot.launch.py`: robot_state_publisher,
+  base controller, twist_mux with the link monitor, slam_toolbox in
+  `mode:=mapping`.
+- `sim_cmd_vel`: Gazebo's DiffDrive keeps the last `/cmd_vel`, so in sim
+  neither `/e_stop` nor a stopped teleop stopped the rover (0.6 m in 3 s
+  with `/e_stop` on). `sim.launch.py` now sends Gazebo zeros once
+  `/cmd_vel` is 0.5 s old, as the base controller does on the rover.
+- Checked with ZP's four branches copied into a local workspace (not
+  pushed): headless `sim.launch.py` gave `/clock`, `/wheel_states`, `/scan`
+  and `/odom`. The link lock released, teleop through twist_mux moved the
+  rover 1.0 m, and it stopped when teleop stopped and under `/e_stop`. It
+  drove again after release, and slam_toolbox published `/map`.
+  `robot.launch.py` started all five nodes, with `/link_lock` true because
+  there is no ESP32. A wrong `mode` stops the launch.
+- `colcon test`: 51 of 51 pass, including the new launch and `sim_cmd_vel`
+  tests. ruff is clean.
+
+**Next**
+- After ZP's PRs merge: add their packages to `rover_bringup`'s
+  `package.xml`, put `rover_gazebo` in `ROBOT_SKIP_KEYS`, and run the launch
+  files from `main`.
+- Navigation mode once ZP-5 has Nav2's launch file; lidar driver from ZP-7.
+- Ask ZP whether the sim should drive Gazebo from `/wheel_cmd` instead.
+
+**Blockers**
+- ZP's #6, #8, #9 and #10 must merge before these launch files run from the
+  repo alone.
+
 ## 2026-12-01: MM drove (fixes from Zeel's reviews)
 
 Branch: `mm/fix/review-followups`, stacked on `mm/feat/monitor-view`.

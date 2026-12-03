@@ -127,6 +127,35 @@ records the commit, marked `-dirty` if there were uncommitted changes. On
 macOS, Docker's VM is not on the Wi-Fi network by default, so the probe
 cannot reach the Pi from there; see `docs/handoff.md`.
 
+### Bringing up the stack
+
+One command starts everything (plan task MM-7). In sim, in `rover-desktop`
+(or with `headless:=true monitor:=false` and no display):
+
+```bash
+ros2 launch rover_bringup sim.launch.py   # Gazebo, base controller, twist_mux, slam_toolbox, RViz
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=cmd_vel/teleop
+```
+
+On the Pi, in the robot image:
+
+```bash
+docker run --rm -it --net=host --ipc=host ros2-rover:robot \
+  ros2 launch rover_bringup robot.launch.py   # mode:=none for no mapping
+```
+
+`robot.launch.py` starts robot_state_publisher, the base controller,
+twist_mux with the link monitor and, in `mode:=mapping` (the default),
+slam_toolbox. The micro-ROS agent is a systemd service on the Pi, so it is
+not in the launch file. The lidar driver and Nav2's navigation mode join
+when ZP-7 and ZP-5 add them. Until ZP's packages are merged, both launch
+files need their branches (#6, #8, #9, #10) in the workspace.
+
+In sim, `/cmd_vel` reaches Gazebo through `sim_cmd_vel`, which sends zeros
+once `/cmd_vel` is 0.5 s old, as the base controller does on the rover.
+Gazebo's DiffDrive keeps the last command forever, so without it neither a
+twist_mux lock nor a teleop that stops would stop the sim rover.
+
 ### Link-drop safety
 
 Every velocity source publishes to its own topic (`cmd_vel/teleop`,
