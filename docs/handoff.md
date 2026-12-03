@@ -3,6 +3,28 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-03: ZP drove (ZP-2 done: sim drive test, review fixes)
+
+Branch: `zp/feat/gazebo` (#9), stacked on `zp/feat/urdf` (#6).
+
+**Done**
+- `rover_gazebo/test/test_sim_drives.py`: starts `gazebo.launch.py
+  headless:=true` in CI, drives at 0.2 m/s through `/cmd_vel` and checks the
+  wheels, the 50 Hz `/wheel_states` rate, `/scan` hitting the walls in
+  `lidar_link`, and the stop. It passes on GitHub's runner, which meets
+  ZP-2's done-when in its `/wheel_states` form.
+- From MM's review: JointStatePublisher `update_rate` 50; the docstring
+  points teleop at `cmd_vel/teleop` under `sim.launch.py`. The turn error is
+  fixed in #6 (sphere wheel collisions).
+- Rebased onto `main` after the setup PR (#13) merged.
+
+**Next**
+- Merge after #6. DiffDrive has no command timeout; MM's `sim_cmd_vel` in
+  #20 covers it for now. Driving Gazebo from `/wheel_cmd` goes with ZP-10.
+
+**Blockers**
+- None for this PR.
+
 ## 2026-11-30: ZP drove (ZP-2 Gazebo world, first version)
 
 Branch: `zp/feat/gazebo`, stacked on `zp/feat/urdf`. Plan task ZP-2.

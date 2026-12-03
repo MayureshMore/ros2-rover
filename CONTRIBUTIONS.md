@@ -21,6 +21,8 @@ Lead: SP. Team of 3; each person owns one workstream.
   config and the URDF test.
 - 2026-11-30: `rover_gazebo` (ZP-2): room world, ros_gz bridge config, sim
   launch, the robot's Gazebo tags and the sim config test.
+- 2026-12-03: headless Gazebo drive test in CI for `rover_gazebo` (ZP-2's
+  done-when), and the 50 Hz wheel-state rate.
 
 ## Shradha Pujari (SP): lead; hardware, ESP32 firmware and PID, odometry
 
