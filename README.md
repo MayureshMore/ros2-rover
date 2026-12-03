@@ -42,3 +42,22 @@ TODO(measure).
 ## What failed and how I fixed it
 
 Each owner adds entries for their workstream.
+
+### SLAM ignored a rover that only turned (Zeel, ZP-4)
+
+**What failed.** `test_slam_runs.py` feeds slam_toolbox a synthetic 4 x 3 m
+room from a fake robot turning on the spot. The map never grew: every map
+slam_toolbox published over 90 s was the same 80 x 60 grid with 46 occupied
+cells, and its log showed nothing wrong after "Activating".
+
+**Why.** In slam_toolbox's `shouldProcessScan` (jazzy,
+`src/slam_toolbox_common.cpp`), with `check_min_dist_and_heading_precisely:
+false`, the default, a new scan is taken only after the robot has *moved*
+`minimum_travel_distance`. `minimum_travel_heading` is not checked at that
+point, so turning in place never adds a scan.
+
+**Fix.** `check_min_dist_and_heading_precisely: true` in
+`src/rover_navigation/config/slam_toolbox.yaml`, so either distance or heading
+counts. The test now passes, and `test_slam_config.py` pins the setting. This
+also matters on the real rover: turning on the spot to look around a room is
+how it would start a map.
