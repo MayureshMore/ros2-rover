@@ -1,0 +1,46 @@
+# Shared rover geometry (plan section 7.3). The URDF and the base controller
+# both read this file; no other file holds these numbers.
+#
+# Frame: base_link is the midpoint between the drive wheels on the floor
+# plane, x forward, z up (REP 105). All lengths in metres, angles in radians.
+#
+# Every value marked TODO(measure) is a plausible guess for a small two-wheel
+# rover, not a measurement; the task after it is the one that replaces it
+# (owners in docs/interfaces.md, section 5). placeholder: true stays until no
+# TODO(measure) is left, then SP removes the key. Encoder ticks live only in
+# the firmware config.
+placeholder: true
+
+# Drive wheels
+wheel_radius_m: 0.033  # TODO(measure) SP-5
+wheel_width_m: 0.026  # TODO(measure) SP-5
+wheel_separation_m: 0.170  # TODO(measure) SP-5; centre to centre of the drive wheels
+wheel_mass_kg: 0.05  # TODO(measure) SP-5
+
+# Chassis box, centred left-right on base_link
+chassis_length_m: 0.200  # TODO(measure) SP-3 or SP-5
+chassis_width_m: 0.130  # TODO(measure) SP-3 or SP-5
+chassis_height_m: 0.050  # TODO(measure) SP-3 or SP-5
+chassis_x_offset_m: -0.040  # TODO(measure) SP-3 or SP-5; box centre along x from the axle
+chassis_bottom_z_m: 0.020  # TODO(measure) SP-3 or SP-5; underside above the floor
+chassis_mass_kg: 0.80  # TODO(measure) SP-3 or SP-5
+
+# Rear ball caster, touching the floor
+caster_x_m: -0.110  # TODO(measure) SP-5
+caster_radius_m: 0.010  # TODO(measure) SP-5
+caster_mass_kg: 0.02  # TODO(measure) SP-5
+
+# Lidar: origin of lidar_link (the scan plane, top of the body) relative to base_link
+lidar_xyz_m: [0.000, 0.000, 0.120]  # TODO(measure) SP-3, from the mount
+lidar_rpy_rad: [0.0, 0.0, 0.0]  # TODO(measure) SP-3, from the mount
+lidar_mass_kg: 0.17  # TODO(measure) SP-3, from the lidar bought in SP-1
+# The lidar's body, a cylinder hanging below lidar_link. Visual, collision
+# and inertia only; the scan comes from lidar_link itself.
+lidar_body_radius_m: 0.035  # TODO(measure) SP-3, from the lidar bought in SP-1
+lidar_body_height_m: 0.035  # TODO(measure) SP-3, from the lidar bought in SP-1
+
+# Odometry calibration (SP-7). Only the base controller applies these; the
+# URDF always uses the nominal geometry above. 1.0 means no correction.
+calibration:
+  wheel_diameter_ratio: 1.0
+  wheelbase_scale: 1.0
