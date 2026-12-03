@@ -72,7 +72,9 @@ the digest in `docker/agent.sh` and run `docker/test_agent.sh`.
   host's address, and the agent talks DDS with ROS 2 nodes on that host,
   including ones in other containers.
 - Baud rate and UDP port must match the firmware; L-1 settles them. The UDP
-  default is 8888. Without BAUD the agent uses its own default, 115200.
+  default is 8888. `docker/agent.sh` defaults to 460800 baud, the rate L-1
+  fixes for the USB link (changed on 2026-12-01; the agent's own default is
+  115200, which the script used before).
 - Linux hosts only (the Pi or a Linux laptop). On macOS, Docker runs
   containers in a Linux VM: USB serial is not passed through, and with the
   host network the agent listens on the VM's network, not the Mac's. Not

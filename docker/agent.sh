@@ -8,8 +8,9 @@
 #   docker/agent.sh udp -- -v6             options after "--" go to the agent
 #   docker/agent.sh image                  print the pinned image (for docker pull)
 #
-# BAUD and PORT must match the firmware; without BAUD the agent uses its
-# default, 115200. Needs a Linux host (the Pi or a Linux laptop): the container
+# BAUD and PORT must match the firmware. BAUD defaults to 460800, the rate
+# docs/interfaces.md fixes for the ESP32's USB link (the agent's own default
+# is 115200). Needs a Linux host (the Pi or a Linux laptop): the container
 # uses the host's network and serial device. Stop it with Ctrl-C.
 # ROVER_AGENT_IMAGE and ROVER_AGENT_NAME override the image and container name.
 set -euo pipefail
@@ -47,11 +48,12 @@ case "${transport}" in
     device="$1"
     shift
     docker_args+=(--device "${device}")
-    agent_args=(serial --dev "${device}")
+    baud=460800
     if has_value "$@"; then
-      agent_args+=(-b "$1")
+      baud="$1"
       shift
     fi
+    agent_args=(serial --dev "${device}" -b "${baud}")
     ;;
   udp)
     port=8888

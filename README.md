@@ -55,7 +55,7 @@ container (the official image, pinned in `docker/agent.sh`). On the Pi or a
 Linux laptop:
 
 ```bash
-docker/agent.sh serial /dev/ttyUSB0   # ESP32 on USB; add the baud rate if not 115200
+docker/agent.sh serial /dev/ttyUSB0   # ESP32 on USB at 460800 baud; add a rate to change it
 docker/agent.sh udp                   # ESP32 on Wi-Fi, UDP port 8888
 ```
 
