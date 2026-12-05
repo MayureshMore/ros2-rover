@@ -156,6 +156,13 @@ step 'Packages'
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   openssh-server avahi-daemon docker.io docker-buildx git usbutils
+# Ubuntu 24.04's docker.io includes the docker command. Debian 13 moved it to
+# docker-cli, which docker.io only recommends, so the line above installs the
+# daemon without it there.
+if ! command -v docker >/dev/null; then
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends docker-cli
+fi
+command -v docker >/dev/null || die 'no docker command after installing docker.io'
 
 step 'SSH'
 # Ubuntu 24.04 starts sshd through ssh.socket, Raspberry Pi OS through
