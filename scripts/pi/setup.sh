@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Set up a Raspberry Pi 5 running Ubuntu Server 24.04 as the rover's computer.
+# Set up a Raspberry Pi 5 running Ubuntu Server 24.04 or Raspberry Pi OS
+# (Debian 13) as the rover's computer. ROS 2 itself runs only in the robot
+# image, so the host needs Docker, udev and systemd, which both have.
 # Run it as root from a clone of this repo; it is safe to run again.
 #
 #   sudo scripts/pi/setup.sh             everything
@@ -8,7 +10,7 @@
 # Settings come from .env in the repo root (see .env.example); only ROVER_*
 # names are read, and variables already set in the environment win.
 #   ROVER_HOSTNAME       hostname, e.g. rover (reachable as rover.local)
-#   ROVER_NTP_SERVER     time server, e.g. the laptop; default: Ubuntu's pool
+#   ROVER_NTP_SERVER     time server, e.g. the laptop; default: the OS's pool
 #   ROVER_ESP32_USB_ID   vendor:product[:serial] of the ESP32's USB port
 #   ROVER_LIDAR_USB_ID   vendor:product[:serial] of the lidar's USB adapter
 #   ROVER_ESP32_USB_PATH USB port path (udev ID_PATH) the ESP32 is plugged into;
@@ -60,9 +62,10 @@ load_env() {
 [ "$(id -u)" -eq 0 ] || die "run it as root: sudo $0"
 # shellcheck disable=SC1091
 . /etc/os-release
-if [ "${ID:-}" != ubuntu ] || [ "${VERSION_ID:-}" != 24.04 ]; then
-  die "needs Ubuntu 24.04 (found ${PRETTY_NAME:-unknown})"
-fi
+case "${ID:-}:${VERSION_ID:-}" in
+  ubuntu:24.04 | debian:13) ;;
+  *) die "needs Ubuntu 24.04 or Raspberry Pi OS / Debian 13 (found ${PRETTY_NAME:-unknown})" ;;
+esac
 user="${SUDO_USER:-}"
 load_env "${repo}/.env"
 
@@ -139,8 +142,8 @@ else
   else
     echo "127.0.1.1 ${name}" >>/etc/hosts
   fi
-  # Ubuntu's Pi images run cloud-init, which would put the old name back on
-  # the next boot.
+  # Ubuntu's Pi images and Raspberry Pi OS run cloud-init, which would put
+  # the old name back on the next boot.
   if [ -d /etc/cloud/cloud.cfg.d ]; then
     printf '%s\n' '# Written by scripts/pi/setup.sh: keep the rover hostname.' \
       'preserve_hostname: true' 'manage_etc_hosts: false' \
@@ -153,9 +156,17 @@ step 'Packages'
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   openssh-server avahi-daemon docker.io docker-buildx git usbutils
+# Ubuntu 24.04's docker.io includes the docker command. Debian 13 moved it to
+# docker-cli, which docker.io only recommends, so the line above installs the
+# daemon without it there.
+if ! command -v docker >/dev/null; then
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends docker-cli
+fi
+command -v docker >/dev/null || die 'no docker command after installing docker.io'
 
 step 'SSH'
-# Ubuntu 24.04 starts sshd through ssh.socket; leave whichever is enabled.
+# Ubuntu 24.04 starts sshd through ssh.socket, Raspberry Pi OS through
+# ssh.service; leave whichever is enabled.
 if systemctl is-enabled --quiet ssh.socket || systemctl is-enabled --quiet ssh.service; then
   echo 'SSH already enabled'
 else

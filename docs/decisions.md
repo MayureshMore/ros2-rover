@@ -120,6 +120,23 @@ runs, listens on 8888 and starts again after a reboot; in serial mode, with
 a test udev rule that names one of the VM's serial ports `/dev/esp32`, udev
 add and remove events start and stop it. Not tested with a real ESP32.
 
+## 2026-12-01: Raspberry Pi OS on the Pi as well as Ubuntu
+
+**Proposed** by MM (plan task MM-3); SP to accept, since it widens
+"ROS 2 Jazzy, Ubuntu 24.04". MM's Pi 5 (16 GB) already runs Raspberry Pi
+OS (Debian 13, kernel 6.18) with other work on it, so MM chose to keep it
+rather than re-flash. That works because ROS 2 runs only in the `robot`
+image, which is Ubuntu 24.04 with Jazzy whatever the host is. The host
+needs Docker, udev, systemd and NTP, and Debian 13 has the same packages
+`setup.sh` installs (`docker.io` 26.1, `docker-buildx` 0.13, avahi,
+OpenSSH). One difference: Debian 13 ships the `docker` command in
+`docker-cli`, which `docker.io` only recommends, so `setup.sh` adds it when
+the command is missing. `setup.sh` now accepts Ubuntu 24.04 or Debian 13. On Raspberry
+Pi OS, sshd runs through `ssh.service` rather than `ssh.socket`, and cloud-
+init is present too, so the hostname step works the same way. Wi-Fi power
+saving, which can add latency spikes, was already off on this Pi
+(`iw dev wlan0 get power_save`).
+
 ## 2026-12-01: Wi-Fi test runs and DDS discovery settings
 
 **Proposed** by MM (plan task MM-6).

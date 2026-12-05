@@ -3,6 +3,42 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-05: MM drove (MM-3, setup on the real Pi 5)
+
+Branch: `mm/feat/pi-os-support` (#22).
+
+**Done**
+- Ran `sudo scripts/pi/setup.sh --no-build` on MM's Pi 5 (Raspberry Pi OS,
+  Debian 13, aarch64). The first run stopped without a message at the
+  agent service step. Debian 13 ships the `docker` command in `docker-cli`,
+  which `docker.io` only recommends, so `--no-install-recommends` left it
+  out and `command -v docker` failed under `set -e`. `setup.sh` now
+  installs `docker-cli` when the command is missing, and the second run
+  finished.
+- After setup: Docker 26.1.5 and buildx 0.13.1 (overlay2, cgroup v2); the
+  user is in `docker` and `dialout`; ssh, avahi-daemon and
+  systemd-timesyncd are enabled and active, and NTP is synchronized. The
+  agent service is off, since there is no `.env` and no ESP32 yet.
+- Built `ros2-rover:robot` on the Pi from 5096f2f in 298 s, nothing cached:
+  2.76 GB, Ubuntu 24.04.5 with Jazzy on aarch64, `ROVER_COMMIT` set.
+  `ros2 doctor` in the image: all 5 checks passed. Its only warnings are
+  that some Jazzy packages have newer patch releases.
+- On this Mac, SSH to the Pi from the Claude app's terminal panel fails
+  with "No route to host" while Terminal.app works. That looks like macOS's
+  Local Network privacy setting; Terminal.app is the way round it.
+
+**Next**
+- With the ESP32 and lidar plugged in: `scripts/pi/usb_ids.sh`, set the IDs
+  in `.env`, run `setup.sh` again for `/dev/esp32`, `/dev/rplidar` and the
+  agent service.
+- MM-6 Wi-Fi runs: colima in bridged mode on this Mac (see 2026-12-01),
+  then `wifi_runs.sh --pi USER@HOST --driver MM`.
+- MM-9 `cpu_load` on the Pi with slam_toolbox and Nav2, once ZP's PRs are
+  in.
+
+**Blockers**
+- Merging waits on the stack below this branch (#1 first).
+
 ## 2026-12-01: MM drove (MM-6, Wi-Fi test runner)
 
 Branch: `mm/feat/wifi-test-runner`, stacked on `mm/feat/bringup-launch`.
