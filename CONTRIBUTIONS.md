@@ -63,6 +63,8 @@ Lead: SP. Team of 3; each person owns one workstream.
   `ROS_AUTOMATIC_DISCOVERY_RANGE` and `ROS_STATIC_PEERS`.
 - 2026-12-01: Raspberry Pi OS (Debian 13) support in `scripts/pi/setup.sh`
   (follow-up to MM-3), for MM's Pi 5.
+- 2026-12-05: first `setup.sh` run on the real Pi 5, the `docker-cli` fix it
+  turned up, and the robot image built there with `ros2 doctor` passing.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 
