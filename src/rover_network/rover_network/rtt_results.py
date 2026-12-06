@@ -88,15 +88,18 @@ def find_repo():
 def git_commit(repo=None):
     """Return the commit of the code that runs.
 
-    HEAD's SHA of repo (default find_repo()), with -dirty if there are
-    uncommitted changes. Without a clone, as in the robot image, it is
-    ROVER_COMMIT, which scripts/pi/setup.sh sets when it builds the image.
+    HEAD's SHA of repo (default find_repo()), with -dirty if tracked files
+    have uncommitted changes. Untracked files don't count, so the results an
+    earlier run of a series wrote don't mark the next run dirty. Without a
+    clone it is ROVER_COMMIT: scripts/pi/setup.sh sets it in the robot image,
+    and scripts/network/wifi_runs.sh passes it to the probe, whose container
+    can't read a git worktree's metadata.
     """
     repo = repo or find_repo()
     if repo is not None:
         try:
             sha = _git(repo, 'rev-parse', 'HEAD')
-            dirty = _git(repo, 'status', '--porcelain')
+            dirty = _git(repo, 'status', '--porcelain', '--untracked-files=no')
         except (OSError, subprocess.CalledProcessError):
             pass
         else:

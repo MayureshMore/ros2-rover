@@ -110,6 +110,9 @@ def test_git_commit_does_not_depend_on_the_current_directory(tmp_path, monkeypat
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
     assert git_commit(tmp_path / 'repo') == sha
+    # A results file from an earlier run is untracked and keeps it clean.
+    (tmp_path / 'repo' / 'run1.csv').write_text('run\n1\n')
+    assert git_commit(tmp_path / 'repo') == sha
     (tmp_path / 'repo' / 'a.txt').write_text('changed\n')
     assert git_commit(tmp_path / 'repo') == f'{sha}-dirty'
 

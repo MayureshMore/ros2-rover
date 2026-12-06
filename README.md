@@ -124,7 +124,7 @@ ros2 run rover_network rtt_probe --ros-args -p msg:=twist -p rate_hz:=50.0 \
 The probe writes `results/network/<run_id>.csv` and `.json`. It times each
 message on its own clock, so the two clocks need not agree, and a message
 that never comes back counts as lost. Commit before a real run: the `.json`
-records the commit, marked `-dirty` if there were uncommitted changes.
+records the commit, marked `-dirty` if tracked files had uncommitted changes.
 
 `scripts/network/wifi_runs.sh` runs the whole protocol from the laptop:
 both RMWs, `twist` at 50 Hz (reliable) and `scan` at 10 Hz (best effort),

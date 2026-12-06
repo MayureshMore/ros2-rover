@@ -138,6 +138,15 @@ if [ "${dry_run}" -eq 0 ] && ! [ -d install/rover_network ]; then
   die 'build the workspace first: docker/run.sh colcon build --base-paths src'
 fi
 
+# The probe records the commit. In a git worktree its container can't read
+# the clone's metadata, so pass the commit in as ROVER_COMMIT, which the probe
+# falls back to. Same rule as the probe: only changes to tracked files make
+# it -dirty, so results written by earlier runs don't.
+commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+if [ "${commit}" != unknown ] && [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  commit+=-dirty
+fi
+
 # Run a command (given as words) on the Pi, or here for --pi local.
 on_pi() {
   local cmd
@@ -203,7 +212,8 @@ for rmw in ${rmws}; do
       # A failed run stops the series: it usually means the two ends can't
       # see each other, and every later run would fail the same way.
       if ! here env ROVER_NET=host docker/run.sh \
-        env "RMW_IMPLEMENTATION=${rmw}" ${dds_env[@]+"${dds_env[@]}"} ${here_env[@]+"${here_env[@]}"} \
+        env "RMW_IMPLEMENTATION=${rmw}" "ROVER_COMMIT=${commit}" \
+        ${dds_env[@]+"${dds_env[@]}"} ${here_env[@]+"${here_env[@]}"} \
         ros2 run rover_network rtt_probe --ros-args "${probe_args[@]}"; then
         die "rtt_probe failed (${rmw} ${msg} run ${run}); stopped after $((total - 1)) runs"
       fi
