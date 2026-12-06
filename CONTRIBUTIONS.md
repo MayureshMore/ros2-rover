@@ -18,6 +18,8 @@ Lead: SP. Team of 3; each person owns one workstream.
 
 - 2026-12-01: `rover_navigation` (ZP-4): slam_toolbox config and launch, and
   a CI test that maps a synthetic room through the launch file.
+- 2026-12-03: the saved sim map `rover_room_sim` (ZP-4's done-when) and the
+  `drive_room.py` route that made it.
 
 ## Shradha Pujari (SP): lead; hardware, ESP32 firmware and PID, odometry
 

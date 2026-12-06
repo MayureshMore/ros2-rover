@@ -3,6 +3,27 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-03: ZP drove (ZP-4 done: sim map saved)
+
+Branch: `zp/feat/slam-sim` (#10).
+
+**Done**
+- Installed ROS 2 Jazzy and Gazebo Harmonic in ZP's WSL Ubuntu 24.04, so sim
+  runs work on ZP's laptop without Docker.
+- Saved `maps/rover_room_sim.{pgm,yaml}`: Gazebo headless, the base
+  controller (#8) and `slam.launch.py` on sim time, driven by the new
+  `scripts/drive_room.py`. 121 x 83 cells at 0.05 m (6.05 x 4.15 m for the
+  6 x 4 m room); the walls and all four obstacles are where the world puts
+  them, with no doubled walls. This is ZP-4's done-when.
+- `test/test_saved_maps.py`: every saved map loads and the sim map is
+  room-sized.
+
+**Next**
+- ZP-5 (#23) can use this map for the sim goal trials once L-2 lands.
+
+**Blockers**
+- None for this PR.
+
 ## 2026-12-01: ZP drove (ZP-4 slam_toolbox in sim, first version)
 
 Branch: `zp/feat/slam-sim`, off `sp/chore/team-setup` (PR #10, draft).
