@@ -14,6 +14,7 @@ import rclpy
 from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry
 from rclpy.duration import Duration
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -187,7 +188,9 @@ def main(args=None):
     node = BaseController()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
+        # Ctrl-C, or ros2 launch stopping the node: Jazzy's spin raises
+        # ExternalShutdownException then, which is a normal stop, not a crash.
         pass
     finally:
         node.destroy_node()
