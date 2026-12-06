@@ -65,6 +65,9 @@ Lead: SP. Team of 3; each person owns one workstream.
   (follow-up to MM-3), for MM's Pi 5.
 - 2026-12-05: first `setup.sh` run on the real Pi 5, the `docker-cli` fix it
   turned up, and the robot image built there with `ros2 doctor` passing.
+- 2026-12-06: the MM-6 Wi-Fi runs between the Mac and the Pi
+  (`results/network/`, 12 runs), the runner's Cyclone DDS interface options
+  and commit fix, and the RMW proposal.
 
 ## Zeel Patel (ZP): URDF, simulation, slam_toolbox and Nav2
 

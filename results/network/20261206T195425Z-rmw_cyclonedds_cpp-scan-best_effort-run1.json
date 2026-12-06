@@ -1,0 +1,15 @@
+{
+  "commit": "11496cc493155a05ffbc08678b17a2e74cc79a83",
+  "config": null,
+  "date": "2026-12-06T19:54:25+00:00",
+  "driver": "MM",
+  "notes": "Mac on Wi-Fi (en0, 6 GHz ch 69, -57 dBm) through a colima VM bridged on en0 (col0, 10.0.0.229); Pi 5 on Wi-Fi (wlan0, 5 GHz 5220 MHz, -53 dBm, power save off); same home router; distance not recorded; Pi image ros2-rover:robot built from 5096f2f (rtt_echo unchanged since); ROS_DOMAIN_ID unset (0), default discovery; Cyclone pinned to col0 and wlan0",
+  "params": {
+    "msg": "scan",
+    "rate_hz": 10.0,
+    "duration_s": 300.0,
+    "drain_s": 2.0,
+    "scan_points": 720,
+    "reliability": "best_effort"
+  }
+}

@@ -1,0 +1,2 @@
+run,rmw,msg,rate_hz,sent,received,rtt_p50_ms,rtt_p95_ms,reliability
+1,rmw_fastrtps_cpp,twist,50.0,14996,14994,5.943,13.754,reliable
