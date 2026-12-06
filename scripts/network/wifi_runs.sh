@@ -19,6 +19,11 @@
 #   --notes TEXT       free text for the .json files
 #   --output-dir DIR   default results/network (relative to the repo)
 #   --pi-image IMAGE   image on the Pi (default ros2-rover:robot)
+#   --laptop-iface IF  network interface Cyclone DDS uses here, e.g. col0 for
+#   --pi-iface IF      colima bridged; and on the Pi, e.g. wlan0. Cyclone
+#                      uses one interface and picks it arbitrarily when there
+#                      are several (a VM's NAT interface, docker0), so name
+#                      it on both ends. Fast DDS uses all interfaces.
 #   --dry-run          print the commands instead of running them
 #
 # Rates follow the protocol: twist at 50 Hz, scan at 10 Hz. The DDS settings
@@ -46,6 +51,8 @@ reliability=''
 notes=''
 output_dir=results/network
 pi_image=ros2-rover:robot
+laptop_iface=''
+pi_iface=''
 dry_run=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -59,6 +66,8 @@ while [ $# -gt 0 ]; do
     --notes) notes="${2:?}"; shift 2 ;;
     --output-dir) output_dir="${2:?}"; shift 2 ;;
     --pi-image) pi_image="${2:?}"; shift 2 ;;
+    --laptop-iface) laptop_iface="${2:?}"; shift 2 ;;
+    --pi-iface) pi_iface="${2:?}"; shift 2 ;;
     --dry-run) dry_run=1; shift ;;
     -h | --help) usage ;;
     *) echo "wifi_runs.sh: unknown option '$1'" >&2; usage ;;
@@ -94,6 +103,15 @@ esac
 case "${output_dir}" in
   /* | *..*) die '--output-dir must be a path inside the repo' ;;
 esac
+for iface in "${laptop_iface}" "${pi_iface}"; do
+  [[ "${iface}" =~ ^[A-Za-z0-9_.-]*$ ]] || die "not an interface name: '${iface}'"
+done
+
+# Cyclone DDS config that pins one interface, or nothing when none is given.
+cyclone_uri() {
+  [ -n "$1" ] || return 0
+  echo "<CycloneDDS><Domain><General><Interfaces><NetworkInterface name=\"$1\"/></Interfaces></General></Domain></CycloneDDS>"
+}
 
 # DDS settings from .env, without running it as a script; the environment wins.
 dds_vars=(ROS_DOMAIN_ID ROS_AUTOMATIC_DISCOVERY_RANGE ROS_STATIC_PEERS)
@@ -118,6 +136,15 @@ done
 
 if [ "${dry_run}" -eq 0 ] && ! [ -d install/rover_network ]; then
   die 'build the workspace first: docker/run.sh colcon build --base-paths src'
+fi
+
+# The probe records the commit. In a git worktree its container can't read
+# the clone's metadata, so pass the commit in as ROVER_COMMIT, which the probe
+# falls back to. Same rule as the probe: only changes to tracked files make
+# it -dirty, so results written by earlier runs don't.
+commit="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+if [ "${commit}" != unknown ] && [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  commit+=-dirty
 fi
 
 # Run a command (given as words) on the Pi, or here for --pi local.
@@ -164,6 +191,11 @@ for rmw in ${rmws}; do
       for kv in ${dds_env[@]+"${dds_env[@]}"}; do
         env_args+=(-e "${kv}")
       done
+      here_env=()
+      if [ "${rmw}" = rmw_cyclonedds_cpp ]; then
+        [ -z "${pi_iface}" ] || env_args+=(-e "CYCLONEDDS_URI=$(cyclone_uri "${pi_iface}")")
+        [ -z "${laptop_iface}" ] || here_env+=("CYCLONEDDS_URI=$(cyclone_uri "${laptop_iface}")")
+      fi
       stop_echo
       on_pi docker run -d --rm --name "${echo_name}" --net=host --ipc=host \
         "${env_args[@]}" "${pi_image}" \
@@ -180,7 +212,8 @@ for rmw in ${rmws}; do
       # A failed run stops the series: it usually means the two ends can't
       # see each other, and every later run would fail the same way.
       if ! here env ROVER_NET=host docker/run.sh \
-        env "RMW_IMPLEMENTATION=${rmw}" ${dds_env[@]+"${dds_env[@]}"} \
+        env "RMW_IMPLEMENTATION=${rmw}" "ROVER_COMMIT=${commit}" \
+        ${dds_env[@]+"${dds_env[@]}"} ${here_env[@]+"${here_env[@]}"} \
         ros2 run rover_network rtt_probe --ros-args "${probe_args[@]}"; then
         die "rtt_probe failed (${rmw} ${msg} run ${run}); stopped after $((total - 1)) runs"
       fi

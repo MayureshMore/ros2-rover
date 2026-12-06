@@ -124,7 +124,7 @@ ros2 run rover_network rtt_probe --ros-args -p msg:=twist -p rate_hz:=50.0 \
 The probe writes `results/network/<run_id>.csv` and `.json`. It times each
 message on its own clock, so the two clocks need not agree, and a message
 that never comes back counts as lost. Commit before a real run: the `.json`
-records the commit, marked `-dirty` if there were uncommitted changes.
+records the commit, marked `-dirty` if tracked files had uncommitted changes.
 
 `scripts/network/wifi_runs.sh` runs the whole protocol from the laptop:
 both RMWs, `twist` at 50 Hz (reliable) and `scan` at 10 Hz (best effort),
@@ -140,7 +140,21 @@ scripts/network/wifi_runs.sh --pi local --driver MM --runs 1 --duration 5 --dry-
 ```
 
 On macOS, Docker's VM is not on the Wi-Fi network by default, so the probe
-cannot reach the Pi from there; see `docs/handoff.md`.
+cannot reach the Pi from there. A second colima profile bridged onto the
+Wi-Fi works; it needs `brew install socket_vmnet` and asks for sudo once.
+Copy the dev image into it and point the script at it:
+
+```bash
+colima start -p rover-net --network-address --network-mode bridged --network-interface en0
+docker --context colima save ros2-rover:dev | docker --context colima-rover-net load
+DOCKER_CONTEXT=colima-rover-net scripts/network/wifi_runs.sh --pi <user>@rover.local --driver MM \
+  --laptop-iface col0 --pi-iface wlan0
+```
+
+Name the interfaces on both ends: Cyclone DDS uses one interface and picks
+it arbitrarily when there are several (the VM's NAT `eth0`, `docker0`). If
+the Pi runs a firewall, it must let UDP in from the laptop (here, the VM's
+address on the Wi-Fi).
 
 ### Bringing up the stack
 

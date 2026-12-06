@@ -1,0 +1,2 @@
+run,rmw,msg,rate_hz,sent,received,rtt_p50_ms,rtt_p95_ms,reliability
+1,rmw_cyclonedds_cpp,twist,50.0,14997,14997,5.689,14.005,reliable

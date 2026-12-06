@@ -3,6 +3,37 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-06: MM drove (MM-6, Wi-Fi runs)
+
+Branch: `mm/exp/wifi-link-runs`, stacked on `mm/feat/pi-os-support`.
+
+**Done**
+- A second colima profile, `rover-net`, bridged onto the Mac's Wi-Fi
+  (`brew install socket_vmnet`; colima asked for sudo once), with the dev
+  image copied in. The default profile can't change its network mode
+  without being recreated, which would delete its images.
+- Discovery first failed for two reasons. The Pi's ufw lets in only SSH and
+  a few TCP ports from the Mac, so a test rule let UDP in from the VM
+  (10.0.0.229) for the runs. And Cyclone DDS in the VM picked the NAT
+  interface, so `wifi_runs.sh` gained `--laptop-iface` and `--pi-iface`.
+- The full series: 12 runs of 5 minutes, files in `results/network/`
+  (commit 11496cc). Numbers and the RMW proposal (keep Fast DDS) are in
+  `docs/decisions.md`, "Wi-Fi link results, and the RMW".
+- An earlier series the same evening recorded its commit as `unknown`. Run
+  from a git worktree, the probe's container can't read the clone's
+  metadata. The runner now passes the commit in, and new result files no
+  longer mark later runs `-dirty`. That series wasn't kept.
+
+**Next**
+- SP accepts or changes the RMW proposal; then `RMW_IMPLEMENTATION` in
+  `.env.example` if it changes.
+- Pick `ROS_DOMAIN_ID` at the sync.
+- If the rover's room has a different network, run the series there before
+  SP-10.
+
+**Blockers**
+- Merging waits on the stack below this branch (#1 first).
+
 ## 2026-12-05: MM drove (MM-3, setup on the real Pi 5)
 
 Branch: `mm/feat/pi-os-support` (#22).

@@ -1,0 +1,2 @@
+run,rmw,msg,rate_hz,sent,received,rtt_p50_ms,rtt_p95_ms,reliability
+1,rmw_fastrtps_cpp,scan,10.0,2999,2977,14.075,23.37,best_effort
