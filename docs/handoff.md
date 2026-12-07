@@ -3,6 +3,27 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-07: MM drove (restructure, PR #27)
+
+Branch: `mm/docs/restructure-2026-12-07`
+
+**Done**
+- Team restructure: SP stays lead, MM becomes backup. `CLAUDE.md` (new shared rules),
+  `.github/CODEOWNERS` and a decision entry; the open trailer question is closed (no
+  tool-attribution lines).
+
+**Next**
+- SP: review and approve #27. SP owns all physical work, now including chassis printing (chassis v3
+  STEP/STL in `Robotics Projects/ROS 2 Rover/chassis-design/v3/` on MM's Mac).
+- MM: networking, CI, Docker. ZP: simulation only, off the critical path.
+- **Picking up the new rules:** they take effect in a Claude Code session once this PR is merged
+  and you `git switch main && git pull`. Claude Code reads `CLAUDE.md` at the start of every
+  session, so nothing else needs installing. A branch made before the merge still has the old
+  `CLAUDE.md`: rebase it onto `main` (or merge `main` into it) before the next session on it.
+
+**Blockers**
+- CI did not start on 2026-12-07 (GitHub Actions incident from 19:29 UTC); re-run once it clears.
+
 ## 2026-11-29: MM drove
 
 Branch: `sp/chore/team-setup` (plan draft on `sp/docs/plan`)
