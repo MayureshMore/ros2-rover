@@ -5,11 +5,12 @@
 # MM  = @MayureshMore   networking, micro-ROS agent link, link-drop handling,
 #                       remote access and monitoring, CI and Docker
 # ZP  = @zeelpatel2     URDF, Gazebo simulation, slam_toolbox and Nav2
-# SP  = @Shradhapujari  lead; hardware, wiring, ESP32 firmware and PID,
-#                       odometry and drift tests
+# SP  = @Shradhapujari  lead; hardware, wiring, chassis printing, ESP32
+#                       firmware and PID, odometry and drift tests
+# Backup: MM (merges and STATUS after 48 h without the lead)
 
-# Default: the lead reviews anything not listed below.
-*                                   @Shradhapujari
+# Default: the lead and the backup review anything not listed below.
+*                                   @Shradhapujari @MayureshMore
 
 # MM: networking, CI and Docker
 /.github/workflows/                 @MayureshMore
@@ -21,10 +22,11 @@
 /docker/                            @MayureshMore
 /src/rover_network/                 @MayureshMore
 
-# ZP: URDF, simulation, SLAM and navigation
+# ZP: URDF, simulation, SLAM and navigation. SP shares rover_navigation for
+# the real-room map and Nav2 on the rover (SP-9, SP-10).
 /src/rover_description/             @zeelpatel2
 /src/rover_gazebo/                  @zeelpatel2
-/src/rover_navigation/              @zeelpatel2
+/src/rover_navigation/              @zeelpatel2 @Shradhapujari
 
 # SP: hardware, firmware, odometry
 /firmware/                          @Shradhapujari
