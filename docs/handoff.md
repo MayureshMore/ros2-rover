@@ -3,6 +3,27 @@
 Updated at the end of every session. Newest first. Each entry: who drove,
 branch, done, next, blockers.
 
+## 2026-12-09: MM drove (Zeel's review of #27, reviews of #8 and #10)
+
+Branch: `mm/docs/restructure-2026-12-07` (#27)
+
+**Done**
+- #27, Zeel's review: SP's real-rover tasks (SP-8 to SP-11) are in the 2026-12-07 decision
+  entry, `/src/rover_navigation/` is ZP and SP in `CODEOWNERS`, and the closed trailer entry is in
+  the past tense. `CLAUDE.md` is unchanged, so it stays identical in all four repos.
+- Reviewed Zeel's new commits on #8 (35ab2c6, clean stop under `ros2 launch`) and #10 (4fadfbe,
+  the saved sim map; 11 of 11 tests pass and the map matches the world).
+
+**Next**
+- MM: approve #6, #9 and #10 from MM's own account (nothing blocking left in MM's reviews).
+- SP: review #27; merge #24 (approved 2026-12-06); merge #25 into #14 and rebase #14 onto `main`;
+  accept or change the RMW proposal in #26.
+- Next rules PR, in all four repos: `CLAUDE.md` section 4 still says all work happens on MM's
+  machine, but ZP now works on ZP's own laptop with ZP's own identity.
+
+**Blockers**
+- None for #27.
+
 ## 2026-12-07: MM drove (restructure, PR #27)
 
 Branch: `mm/docs/restructure-2026-12-07`
@@ -22,7 +43,7 @@ Branch: `mm/docs/restructure-2026-12-07`
   `CLAUDE.md`: rebase it onto `main` (or merge `main` into it) before the next session on it.
 
 **Blockers**
-- CI did not start on 2026-12-07 (GitHub Actions incident from 19:29 UTC); re-run once it clears.
+- None. A GitHub Actions incident from 19:29 UTC held CI up; it ran green at 19:48 UTC the same day.
 
 ## 2026-11-29: MM drove
 
