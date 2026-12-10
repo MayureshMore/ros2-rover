@@ -67,10 +67,10 @@ is pushed to `main` directly.
 
 ## 2026-11-29: Commit trailer for AI assistance (closed 2026-12-07)
 
-**Closed by the 2026-12-07 entry below.** Team `CLAUDE.md` section 4 says to keep the `Co-Authored-By` trailer
+**Closed by the 2026-12-07 entry below.** Team `CLAUDE.md` section 4 said to keep the `Co-Authored-By` trailer
 Claude Code adds. MM's own Claude Code settings say never to add AI
 attribution to commits or PRs, so the setup commits have no such trailer. The
-team needs to pick one rule and update `CLAUDE.md` in all four repos.
+team needed to pick one rule and update `CLAUDE.md` in all four repos.
 
 ## Pitfalls seen in the pre-kickoff draft (2026-11-29)
 
@@ -104,6 +104,11 @@ them again. Each was observed in a `ros:jazzy` container.
   ESP32 firmware and PID, odometry and drift tests. MM is backup and owns networking (ROS 2/DDS
   over Wi-Fi, the micro-ROS agent link, link-drop handling, remote access and monitoring), CI and
   Docker. ZP keeps URDF, Gazebo, slam_toolbox and Nav2 in simulation, off the critical path.
+- On the real rover SP also takes what #14 agreed (plan 2.1, #25): lidar on the Pi (SP-8), the
+  real-room map (SP-9), Nav2 tuning and goal trials on the rover (SP-10) and the base controller
+  on the rover (SP-11). ZP reviews SP's `rover_base` and `rover_navigation` PRs and helps tune
+  remotely. The P3 row in `CLAUDE.md` stays identical in all four repos, so this split is
+  recorded here and in `docs/plan.md`.
 - The backup merges and updates `docs/STATUS.md` after 48 hours without the lead. The 3-day
   rule and a WIP cap of 2 tasks per person apply (team `CLAUDE.md` section 11).
 - Closes the open trailer question above: team `CLAUDE.md` section 4 now says no

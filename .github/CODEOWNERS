@@ -22,10 +22,11 @@
 /docker/                            @MayureshMore
 /src/rover_network/                 @MayureshMore
 
-# ZP: URDF, simulation, SLAM and navigation
+# ZP: URDF, simulation, SLAM and navigation. SP shares rover_navigation for
+# the real-room map and Nav2 on the rover (SP-9, SP-10).
 /src/rover_description/             @zeelpatel2
 /src/rover_gazebo/                  @zeelpatel2
-/src/rover_navigation/              @zeelpatel2
+/src/rover_navigation/              @zeelpatel2 @Shradhapujari
 
 # SP: hardware, firmware, odometry
 /firmware/                          @Shradhapujari
