@@ -1,0 +1,36 @@
+name: Docs check
+
+# A PR that changes code must either update README.md / ARCHITECTURE.md or
+# tick "Docs checked" in the PR template. Runs again when the description is
+# edited, so ticking the box re-runs the check.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: README and ARCHITECTURE kept current
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check docs were updated or confirmed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
+          code=$(grep -E '^(src/|firmware/|docker/|Dockerfile|scripts/|\.github/workflows/)' <<<"$changed" || true)
+          docs=$(grep -E '^(README|ARCHITECTURE)\.md$' <<<"$changed" || true)
+          if [ -z "$code" ]; then echo "No code changes."; exit 0; fi
+          if [ -n "$docs" ]; then echo "Docs updated: $docs"; exit 0; fi
+          if grep -qiE '\[x\] *docs checked' <<<"$PR_BODY"; then
+            echo "Author confirmed the docs still match."; exit 0
+          fi
+          echo "Code changed:"; echo "$code"
+          echo "::error::Update README.md and/or ARCHITECTURE.md, or tick 'Docs checked' in the PR description."
+          exit 1

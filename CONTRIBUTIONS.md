@@ -20,4 +20,8 @@ Lead: SP. Team of 3; each person owns one workstream.
 
 ## Shradha Pujari (SP): lead; hardware, ESP32 firmware and PID, odometry
 
-- Nothing merged yet.
+- 2026-12-11: Project docs (`sp/docs/readme-architecture`): rewrote
+  `README.md` (stack, folder map, local setup, PR workflow), added
+  `ARCHITECTURE.md` (system, sim and data-flow diagrams, safety layers), the
+  `Docs check` CI job with its PR template box, and the rover-tracker skill
+  with its live board `docs/NOW.md`.
