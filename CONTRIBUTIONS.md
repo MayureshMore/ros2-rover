@@ -20,4 +20,5 @@ Lead: SP. Team of 3; each person owns one workstream.
 
 ## Shradha Pujari (SP): lead; hardware, ESP32 firmware and PID, odometry
 
-- Nothing merged yet.
+- 2026-12-11: Fork sync (`sp/chore/sync-fork`): `scripts/sync-fork.sh`, its
+  check `scripts/test-sync-fork.sh` and the decision entry.
