@@ -1,0 +1,3 @@
+Source: https://github.com/OthmanAdi/planning-with-files
+Commit: e400c9c974a2c955d3b50ec00e3b5025ecd670ec (v3.31.0)
+Copied: skills/planning-with-files (no evals, no i18n)
