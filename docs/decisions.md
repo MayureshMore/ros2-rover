@@ -72,6 +72,21 @@ Claude Code adds. MM's own Claude Code settings say never to add AI
 attribution to commits or PRs, so the setup commits have no such trailer. The
 team needs to pick one rule and update `CLAUDE.md` in all four repos.
 
+## 2026-12-11: Forks are kept level with `scripts/sync-fork.sh`
+
+**Proposed** by SP. Each of us works from a fork, and a fork's `main` goes
+stale as PRs merge here (SP's was 8 commits behind). `scripts/sync-fork.sh`
+fast-forwards the fork's `main` on GitHub and the local `main` to
+`upstream/main`, then lists local branches that are behind. It never forces or
+rebases: if a `main` has its own commits, or the checked-out `main` has
+uncommitted changes, it stops and says why. Rebasing a branch stays the
+owner's call, since it rewrites commits a reviewer may have commented on. Run
+it at the start of a session; `scripts/test-sync-fork.sh` checks it against
+throwaway repos. Not chosen: a scheduled GitHub Action in the fork (its
+workflow file would make the fork's `main` differ from `upstream/main`, which
+breaks the fast-forward) and automatic rebasing (force-pushes branches under
+review).
+
 ## Pitfalls seen in the pre-kickoff draft (2026-11-29)
 
 Not decisions; things the draft hit on Jazzy, recorded so nobody loses time on
